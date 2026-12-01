@@ -1,8 +1,21 @@
-// Ship only arm64 libraries (every current Android phone), which keeps the APK small enough to send around.
-const { withAppBuildGradle } = require('expo/config-plugins');
-module.exports = config => withAppBuildGradle(config, c => {
-  if (!c.modResults.contents.includes("abiFilters 'arm64-v8a'")) {
-    c.modResults.contents = c.modResults.contents.replace(/defaultConfig\s*\{/, "defaultConfig {\n        ndk { abiFilters 'arm64-v8a' }");
-  }
-  return c;
-});
+// Ship arm64 + 32-bit ARM libraries (covers every real Android phone, no x86 emulators), and keep the build light enough for a 2 GB machine.
+const { withAppBuildGradle, withGradleProperties } = require('expo/config-plugins');
+const ABIS = 'arm64-v8a,armeabi-v7a';
+module.exports = config => {
+  config = withAppBuildGradle(config, c => {
+    if (!c.modResults.contents.includes("abiFilters 'arm64-v8a'")) {
+      c.modResults.contents = c.modResults.contents.replace(/defaultConfig\s*\{/, "defaultConfig {\n        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }");
+    }
+    return c;
+  });
+  return withGradleProperties(config, c => {
+    const set = (key, value) => {
+      c.modResults = c.modResults.filter(x => !(x.type === 'property' && x.key === key));
+      c.modResults.push({ type: 'property', key, value });
+    };
+    set('reactNativeArchitectures', ABIS);
+    set('org.gradle.jvmargs', '-Xmx1700m');
+    set('org.gradle.daemon', 'false');
+    return c;
+  });
+};

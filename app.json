@@ -2,27 +2,42 @@
   "expo": {
     "name": "أسبوعي",
     "slug": "my-week-mobile",
-    "version": "0.1.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "newArchEnabled": false,
     "backgroundColor": "#0f1320",
     "android": {
       "package": "app.mywk.mobile",
-      "versionCode": 1
+      "versionCode": 3,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0f1320"
+      }
     },
     "plugins": [
-      "expo-font",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./node_modules/@expo-google-fonts/cairo/400Regular/Cairo_400Regular.ttf",
+            "./node_modules/@expo-google-fonts/cairo/600SemiBold/Cairo_600SemiBold.ttf",
+            "./node_modules/@expo-google-fonts/cairo/700Bold/Cairo_700Bold.ttf",
+            "./node_modules/@expo-google-fonts/aref-ruqaa/700Bold/ArefRuqaa_700Bold.ttf"
+          ]
+        }
+      ],
       "expo-notifications",
       [
         "expo-build-properties",
         {
           "android": {
             "useLegacyPackaging": true,
-            "enableProguardInReleaseBuilds": true,
-            "enableShrinkResourcesInReleaseBuilds": true,
+            "enableProguardInReleaseBuilds": false,
+            "enableShrinkResourcesInReleaseBuilds": false,
             "buildArchs": [
-              "arm64-v8a"
+              "arm64-v8a",
+              "armeabi-v7a"
             ]
           }
         }
@@ -32,6 +47,12 @@
     ],
     "web": {
       "bundler": "metro"
+    },
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0f1320"
     }
   }
 }

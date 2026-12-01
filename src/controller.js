@@ -33,7 +33,7 @@ export function NotebookProvider({ children }) {
         const pending = r.sync.exportPending();
         if (pending === null) { r.persistTimer = setTimeout(save, 400); return; }
         await localdb.save({ user: store.user, weeks: store.state.weeks, pending });
-        refreshNotifications(store);
+        Promise.resolve(refreshNotifications(store)).catch(() => {});
       }, 300);
     };
     r.sync = createSync(store, {
