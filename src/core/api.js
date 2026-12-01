@@ -47,3 +47,6 @@ export const fetchSession = weekKeys => request(`/session?weeks=${weekKeys.join(
 export const fetchWeeks = weekKeys => request(`/data/weeks?keys=${weekKeys.join(',')}`);
 export const saveData = body => request('/data', { method: 'PUT', body });
 export const applyRowsForward = (week, items) => request('/data/apply-forward', { method: 'POST', body: { week, items } });
+export const exportNotebook = () => request('/data/export', { timeoutMs: TIMING.BACKUP_TIMEOUT_MS });
+export const importNotebook = state => request('/data/import', { method: 'PUT', body: { state }, timeoutMs: TIMING.BACKUP_TIMEOUT_MS });
+export const deleteNotebook = () => request('/data', { method: 'DELETE' });

@@ -6,9 +6,11 @@ import { CHECK_DONE, CHECK_LABELS, CHECK_MISSED, DAYS, DAYS_SHORT, LIMITS, PERIO
 import { MOON_RADIUS } from '../core/moon.js';
 import { addDays, fromKey, prevKey, todayKey, weekHijriText, weekRangeText } from '../core/dates.js';
 import { C, FONT, T } from '../core/theme.js';
-import { activeDays, activeOnDay, checkState, checksOf, dayOn, doneByDay, doneIn, ensureChecks, nextCheck, periodOf, startValue, summaryTitle, summarySubtitle, todayIndexIn } from '../core/week.js';
+import { activeDays, activeOnDay, summarize, checkState, checksOf, dayOn, doneByDay, doneIn, ensureChecks, nextCheck, periodOf, startValue, summaryTitle, summarySubtitle, todayIndexIn } from '../core/week.js';
 import { weekOf } from '../core/store.js';
 import EditItems from './EditItems.js';
+import DayBook from './DayBook.js';
+import { play, loadSound } from '../sound.js';
 import Moon, { MoonSmall } from '../ui/Moon.js';
 import Icon from '../ui/Icon.js';
 import Logo from '../ui/Logo.js';
@@ -49,6 +51,7 @@ export default function WeekScreen({ onSettings }) {
   const nb = useNotebook();
   const { store, sync, summary: s } = nb;
   const [editing, setEditing] = useState(false);
+  useEffect(() => { loadSound(); }, []);
   const [open, setOpen] = useState({});
   const dx = useRef(new Animated.Value(0)).current;
   const stepRef = useRef(nb.step);
@@ -89,10 +92,16 @@ export default function WeekScreen({ onSettings }) {
     if (!dayOn(item, day)) return;
     const w = nb.ensureWeek(cur);
     const checks = ensureChecks(w, item.id);
+    const before = s.percent;
     checks[day] = nextCheck(checks[day]);
     sync.markDirty(cur, 'checks', item.id);
     Haptics.impactAsync(checks[day] === CHECK_DONE ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     nb.bump();
+    // Same rules as the site: emptying a cell is silent; the full-moon fanfare replaces the tick when the week hits 100% now.
+    const nowPct = summarize(items, w, s.elapsed).percent;
+    if (nowPct === 100 && before < 100 && items.length) play('celebrate');
+    else if (checks[day] === CHECK_DONE) play('check');
+    else if (checks[day] === CHECK_MISSED) play('missed');
   }
   function note(item, field, value) {
     nb.ensureWeek(cur)[field][item.id] = value;
@@ -260,6 +269,7 @@ export default function WeekScreen({ onSettings }) {
             </View>
           )}
           {rows}
+          {!!items.length && <DayBook />}
 
           {/* the week's rhythm */}
           {items.length > 0 && (

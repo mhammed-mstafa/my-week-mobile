@@ -43,7 +43,8 @@
         }
       ],
       "./plugins/abi.js",
-      "expo-asset"
+      "expo-asset",
+      "expo-audio"
     ],
     "web": {
       "bundler": "metro"

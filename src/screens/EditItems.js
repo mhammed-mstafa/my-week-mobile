@@ -7,6 +7,12 @@ import { editableItems } from '../core/store.js';
 import { C, FONT, T } from '../core/theme.js';
 import { allDaysOn, dayOn, newItem, periodOf, toggleAllDays, toggleDay } from '../core/week.js';
 import Icon from '../ui/Icon.js';
+import * as FileSystem from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
+import * as DocumentPicker from 'expo-document-picker';
+import { Platform, Switch } from 'react-native';
+import { isSoundOn, loadSound, setSoundOn } from '../sound.js';
+import { keyOf } from '../core/dates.js';
 
 const KEYS = Object.keys(PERIODS);
 
@@ -24,6 +30,38 @@ export default function EditItems({ visible, onClose, onSettings }) {
   const nb = useNotebook();
   const { store, sync } = nb;
   const [pick, setPick] = useState(null);     // item id whose period list is open
+  const [sound, setSound] = useState(isSoundOn());
+  useEffect(() => { loadSound().then(setSound); }, []);
+  const [busy, setBusy] = useState(false);
+  const say = msg => setAsk({ msg, ok: 'تم' });
+  async function exportFile() {
+    setBusy(true);
+    try {
+      const data = await nb.exportData();
+      const name = `my-week-${keyOf(new Date())}.json`;
+      const json = JSON.stringify(data, null, 2);
+      if (Platform.OS === 'web') { say('التصدير للملفات متاح في التطبيق فقط.'); return; }
+      const uri = FileSystem.cacheDirectory + name;
+      await FileSystem.writeAsStringAsync(uri, json);
+      if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: 'application/json', dialogTitle: 'نسخة احتياطية', UTI: 'public.json' });
+      else say('تعذّرت المشاركة على هذا الجهاز.');
+    } catch (err) { say(err.message); } finally { setBusy(false); }
+  }
+  async function importFile() {
+    try {
+      const res = await DocumentPicker.getDocumentAsync({ type: ['application/json', 'text/plain', '*/*'], copyToCacheDirectory: true });
+      if (res.canceled || !res.assets || !res.assets[0]) return;
+      let parsed; try { parsed = JSON.parse(await FileSystem.readAsStringAsync(res.assets[0].uri)); } catch (_) { return say('الملف غير صالح.'); }
+      setAsk({ msg: 'سيُستبدل دفترك الحالي بالنسخة المستوردة. متابعة؟', ok: 'استبدال الدفتر', danger: true, run: async () => {
+        setBusy(true);
+        try { await nb.importData(parsed); say('تم استيراد الدفتر.'); } catch (err) { say(err.message); } finally { setBusy(false); }
+      } });
+    } catch (err) { say(err.message); }
+  }
+  const eraseAll = () => setAsk({ msg: 'سيتم مسح كل البيانات نهائيًا. هل أنت متأكد؟', ok: 'مسح نهائيًا', danger: true, run: async () => {
+    setBusy(true);
+    try { await nb.eraseAll(); say('تم مسح كل البيانات.'); } catch (err) { say(err.message); } finally { setBusy(false); }
+  } });
   const [ask, setAsk] = useState(null);       // { msg, ok, danger, run }
   const [weekKey, setWeekKey] = useState(store.cur);
   useEffect(() => { nb.setEditing(visible); if (visible) setWeekKey(store.cur); }, [visible]);
@@ -60,6 +98,11 @@ export default function EditItems({ visible, onClose, onSettings }) {
             </View>
             <H4>الإشعارات</H4>
             <Btn onPress={onSettings}><Icon name="bell" size={20} color={C.moon} /><Text style={{ color: C.ink, fontFamily: FONT.semi }}>التذكيرات والإشعارات</Text></Btn>
+            <H4>الصوت</H4>
+            <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4 }}>
+              <Text style={{ color: C.ink, fontFamily: FONT.body, fontSize: 15 }}>المؤثرات الصوتية</Text>
+              <Switch value={sound} onValueChange={v => { setSound(v); setSoundOn(v); }} trackColor={{ false: C.ruleStrong, true: C.moon }} thumbColor={sound ? C.moonInk : C.ink2} />
+            </View>
             <H4>البنود (تظهر كصفوف في الشبكة)</H4>
             <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 13, lineHeight: 21 }}>التعديلات هنا تخص أسبوع {weekRangeText(weekKey)} فقط، ولا تغيّر الأسابيع السابقة.</Text>
             <View>
@@ -123,6 +166,10 @@ export default function EditItems({ visible, onClose, onSettings }) {
             </View>
             <Btn disabled={full} onPress={() => { items.push(newItem()); changed(); }}><Icon name="plus" bold size={18} color={C.ink} /><Text style={{ color: C.ink, fontFamily: FONT.semi }}>إضافة بند</Text></Btn>
             <Btn onPress={() => setAsk({ msg: 'ستصبح بنود هذا الأسبوع وأيام تتبّعها هي بنود كل الأسابيع القادمة. بياناتها لا تُمسح. متابعة؟', ok: 'تطبيق', run: applyForward })}><Text style={{ color: C.ink, fontFamily: FONT.semi }}>طبّق على الأسابيع القادمة</Text></Btn>
+            <H4>البيانات</H4>
+            <Btn disabled={busy} onPress={exportFile}><Icon name="download-simple" size={18} color={C.ink} /><Text style={{ color: C.ink, fontFamily: FONT.semi }}>تصدير نسخة احتياطية</Text></Btn>
+            <Btn disabled={busy} onPress={importFile}><Icon name="upload-simple" size={18} color={C.ink} /><Text style={{ color: C.ink, fontFamily: FONT.semi }}>استيراد نسخة</Text></Btn>
+            <Btn disabled={busy} onPress={eraseAll}><Icon name="trash" size={18} color={C.danger} /><Text style={{ color: C.danger, fontFamily: FONT.semi }}>مسح كل البيانات</Text></Btn>
             {full && <Text style={{ textAlign: 'center', color: C.ink2, fontFamily: FONT.body, fontSize: 13 }}>وصلت للحد الأقصى ({LIMITS.MAX_ITEMS} بند). احذف بندًا لإضافة غيره.</Text>}
           </ScrollView>
           {ask && (

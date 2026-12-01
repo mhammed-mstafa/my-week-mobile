@@ -6,7 +6,7 @@ import { MESSAGES, TIMING } from './core/config.js';
 import { prevKey, shiftWeek, todayKey } from './core/dates.js';
 import { createStore, emptyNotebook, ensureWeek, itemsOf, startNotebook, weekOf } from './core/store.js';
 import { createSync } from './core/sync.js';
-import { defaultItems, elapsedDays, summarize } from './core/week.js';
+import { defaultItems, elapsedDays, isNotebook, summarize } from './core/week.js';
 import { localdb } from './localdb.js';
 import { refreshNotifications } from './notifications.js';
 
@@ -156,6 +156,22 @@ export function NotebookProvider({ children }) {
     async signIn(email, password) { await api.login(email, password); setAuthError(''); setPhase('boot'); await enter(); },
     async signUp(name, email, password) { await api.register(name, email, password); setAuthError(''); setPhase('boot'); await enter(); },
     async signOut() { try { await sync.flush(); await api.logout(); } catch (_) { /* leave anyway */ } r.lock(''); },
+    async exportData() {
+      await sync.flush();
+      if (sync.hasDirty()) throw new Error('تعذّر حفظ آخر تعديلاتك قبل التصدير، حاول مرة أخرى.');
+      return api.exportNotebook();
+    },
+    async importData(notebook) {
+      if (!isNotebook(notebook)) throw new Error(MESSAGES.BAD_FILE);
+      await sync.whilePaused(async () => { await api.importNotebook(notebook); sync.discardPending(); await load(store.cur); });
+      bump(); r.persist();
+    },
+    async eraseAll() {
+      await sync.whilePaused(async () => { await api.deleteNotebook(); sync.discardPending(); });
+      const items = defaultItems(), keys = [store.cur, prevKey(store.cur)];
+      startNotebook(store, keys, items); sync.setLoaded(keys); sync.markBaseDirty(items);
+      bump(); r.persist();
+    },
     retry: () => { setPhase('boot'); boot(); },
     goTo, step, bump,
     setEditing: v => { r.editing = v; },
