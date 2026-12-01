@@ -11,7 +11,8 @@ const D = SHARE.DAY, L = D.LAYOUT, W = SHARE.WIDTH, M = SHARE.LAYOUT.margin;
 export const DAY_SECTIONS = ['items', 'sessions', 'log', 'notes'];
 export const DEFAULT_SECTIONS = { items: true, sessions: true, log: true, notes: true };
 
-const paragraphsOf = text => String(text || '').split('\n').map(s => s.trim()).filter(Boolean);
+// Paragraphs with no real text (only bullet/box marks) are not notes: hide them on the card.
+const paragraphsOf = text => String(text || '').split('\n').map(s => s.trim()).filter(s => s.replace(/[\u2022\u2610\u2611\s]/g, '').length > 0);
 
 // "3 س 15 د" / "45 د" for the time log's total.
 export function logTotalText(min) {

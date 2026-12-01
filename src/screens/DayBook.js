@@ -165,10 +165,10 @@ export default function DayBook({ onShareDay }) {
   const full = day.w.length >= LIMITS.MAX_SESSIONS;
   const ghostSession = (
     <View style={{ ...row, gap: 8, margin: 4 }}>
-      <View style={{ ...row, height: 58, minWidth: 96, paddingHorizontal: 8, borderRadius: 29, borderWidth: 1.5, borderStyle: 'dashed', borderColor: pick === 's' ? C.moon : C.ruleStrong, backgroundColor: pick === 's' ? T.moonTint : 'transparent', gap: 4 }}>
-        <Pressable disabled={full} onPress={() => addSession('s')} accessibilityLabel={`أضف جلسة ${pend.s} دقيقة`} style={{ width: 34, height: 40, alignItems: 'center', justifyContent: 'center', opacity: full ? 0.35 : 1 }}><Icon name="plus" bold size={18} color={C.ink} /></Pressable>
-        <Pressable onPress={() => setPick(pick === 's' ? null : 's')} style={{ ...row, gap: 2, height: 40, minWidth: 44, justifyContent: 'center' }}>
-          <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 11 }}>{pend.s} د</Text><Icon name="caret-down" bold size={10} color={C.ink2} />
+      <View style={{ width: 58, height: 58, borderRadius: 29, borderWidth: 1.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', borderColor: pick === 's' ? C.moon : C.ruleStrong, backgroundColor: pick === 's' ? T.moonTint : 'transparent' }}>
+        <Pressable disabled={full} onPress={() => addSession('s')} accessibilityLabel={`أضف جلسة ${pend.s} دقيقة`} style={{ width: 40, height: 26, alignItems: 'center', justifyContent: 'center', opacity: full ? 0.35 : 1 }}><Icon name="plus" bold size={18} color={C.ink} /></Pressable>
+        <Pressable onPress={() => setPick(pick === 's' ? null : 's')} style={{ ...row, gap: 2, height: 22, justifyContent: 'center' }}>
+          <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 11, lineHeight: 14 }}>{pend.s} د</Text><Icon name="caret-down" bold size={9} color={C.ink2} />
         </Pressable>
       </View>
       <Arrows k="s" />

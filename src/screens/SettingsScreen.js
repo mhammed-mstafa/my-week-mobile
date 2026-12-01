@@ -4,7 +4,7 @@ import { Backdrop, IconBtn } from '../ui/chrome.js';
 import { useNotebook } from '../controller.js';
 import { itemsOf } from '../core/store.js';
 import { C, FONT } from '../core/theme.js';
-import { DEFAULT_SETTINGS, applySettings, loadSettings, saveSettings } from '../notifications.js';
+import { DEFAULT_SETTINGS, applySettings, loadSettings, saveSettings, sendTestNotification } from '../notifications.js';
 
 const pad = n => String(n).padStart(2, '0');
 
@@ -80,7 +80,11 @@ export default function SettingsScreen({ onBack }) {
             </View>
           );
         })}
-        {!!note && <Text style={{ color: C.moon, fontFamily: FONT.body, fontSize: 12, textAlign: 'right' }}>{note}</Text>}
+        <Pressable onPress={async () => { try { await sendTestNotification(); setNote('الإشعار التجريبي هيوصل خلال ثواني.'); } catch (_) { setNote('تعذّر إرسال الإشعار التجريبي. تأكد إنك سمحت بالإشعارات للتطبيق.'); } }}
+          style={{ borderRadius: 12, borderWidth: 1, borderColor: C.moon, backgroundColor: C.moon, height: 48, alignItems: 'center', justifyContent: 'center', marginTop: 6 }}>
+          <Text style={{ color: C.moonInk, fontFamily: FONT.bold, fontSize: 16 }}>إرسال إشعار تجريبي</Text>
+        </Pressable>
+        {!!note && <Text style={{ color: C.moon, fontFamily: FONT.body, fontSize: 12, textAlign: 'right', marginTop: 8 }}>{note}</Text>}
         <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 12, marginTop: 10, textAlign: 'right' }}>الإشعارات بتتجدول على الموبايل نفسه، فبتشتغل أوفلاين وحتى لو التطبيق مقفول.</Text>
       </ScrollView>
     </View>

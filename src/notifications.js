@@ -83,6 +83,15 @@ export async function applySettings(settings, store) {
   }
 }
 
+// One-off test notification, arrives a few seconds after the button is pressed.
+export async function sendTestNotification() {
+  if (!(await ensurePermission())) throw new Error('no-permission');
+  await Notifications.scheduleNotificationAsync({
+    content: { title: 'أسبوعي', body: 'ده إشعار تجريبي. لو وصلك، التذكيرات شغالة على موبايلك.' },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: 'reminders' },
+  });
+}
+
 let lastStamp = '';
 export async function refreshNotifications(store) {
   // The text of the evening message depends on today's boxes, so it is rebuilt after changes (at most once a minute per change set).

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Animated, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useNotebook } from '../controller.js';
 import { DAYS, DAYS_SHORT, LIMITS, PERIODS } from '../core/config.js';
 import { weekRangeText } from '../core/dates.js';
@@ -13,6 +13,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { Platform, Switch } from 'react-native';
 import { isSoundOn, loadSound, setSoundOn } from '../sound.js';
 import { keyOf } from '../core/dates.js';
+import { useSwipeDown } from '../ui/swipeDown.js';
 
 const KEYS = Object.keys(PERIODS);
 
@@ -28,6 +29,7 @@ const H4 = ({ children }) => <Text style={{ marginTop: 8, color: C.ink2, fontFam
 // The edit sheet (web: "تعديل الدفتر"): account, and the rows of the week on screen.
 export default function EditItems({ visible, onClose, onSettings }) {
   const nb = useNotebook();
+  const swipe = useSwipeDown(onClose);
   const { store, sync } = nb;
   const [pick, setPick] = useState(null);     // item id whose period list is open
   const [sound, setSound] = useState(isSoundOn());
@@ -79,13 +81,15 @@ export default function EditItems({ visible, onClose, onSettings }) {
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: 'rgba(11,14,24,0.7)', justifyContent: 'flex-end' }}>
-        <View style={{ backgroundColor: C.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '92%', borderWidth: 1, borderBottomWidth: 0, borderColor: C.rule }}>
+        <Animated.View style={{ backgroundColor: C.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '92%', borderWidth: 1, borderBottomWidth: 0, borderColor: C.rule, transform: [{ translateY: swipe.dy }] }}>
+          <View {...swipe.panHandlers}>
           <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 4, backgroundColor: C.ruleStrong, marginTop: 8 }} />
           <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: C.rule }}>
             <Text style={{ color: C.ink, fontFamily: FONT.hand, fontSize: 22, lineHeight: 29 }}>تعديل الدفتر</Text>
             <Pressable onPress={onClose} accessibilityLabel="إغلاق" style={{ width: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: C.rule, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="x" bold size={20} color={C.ink} />
             </Pressable>
+          </View>
           </View>
           <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, gap: 10 }} keyboardShouldPersistTaps="handled">
             <H4>الحساب</H4>
@@ -183,7 +187,7 @@ export default function EditItems({ visible, onClose, onSettings }) {
               </View>
             </View>
           )}
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
