@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StatusBar as RNStatusBar, Switch, Text, View } from 'react-native';
+import { Backdrop, IconBtn } from '../ui/chrome.js';
 import { useNotebook } from '../controller.js';
 import { itemsOf } from '../core/store.js';
 import { C, FONT } from '../core/theme.js';
@@ -36,14 +37,15 @@ export default function SettingsScreen({ onBack }) {
     catch (_) { setNote('تعذّر ضبط الإشعارات. تأكد إنك سمحت بالإشعارات للتطبيق.'); }
   };
   const items = itemsOf(nb.store);
-  const card = { backgroundColor: C.paper, borderRadius: 16, borderWidth: 1, borderColor: C.rule, padding: 14, marginBottom: 12 };
+  const card = { borderRadius: 16, borderWidth: 1, borderColor: C.rule, backgroundColor: C.wash, padding: 14, marginBottom: 10 };
   return (
-    <View style={{ flex: 1, paddingTop: 34 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}>
-        <Pressable onPress={onBack} hitSlop={10} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.wash, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: C.ink, fontSize: 24, fontFamily: FONT.bold }}>›</Text></Pressable>
-        <Text style={{ color: C.ink, fontFamily: FONT.hand, fontSize: 24, marginStart: 12 }}>الإشعارات</Text>
+    <View style={{ flex: 1, paddingTop: RNStatusBar.currentHeight || 0 }}>
+      <Backdrop />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 16, paddingBottom: 8 }}>
+        <IconBtn icon="caret-right" bold label="رجوع" onPress={onBack} />
+        <Text style={{ color: C.ink, fontFamily: FONT.hand, fontSize: 28, lineHeight: 36 }}>الإشعارات</Text>
       </View>
-      <ScrollView contentContainerStyle={{ padding: 14, paddingTop: 0 }}>
+      <ScrollView contentContainerStyle={{ padding: 12, paddingTop: 8, paddingBottom: 40 }}>
         <View style={card}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <View style={{ flex: 1 }}>
@@ -54,7 +56,7 @@ export default function SettingsScreen({ onBack }) {
           </View>
           {s.daily.on && <TimeRow value={s.daily} onChange={d => update({ ...s, daily: { ...s.daily, ...d } })} />}
         </View>
-        <Text style={{ color: C.ink2, fontFamily: FONT.bold, marginBottom: 8, textAlign: 'right' }}>تذكير لبند معين</Text>
+        <Text style={{ color: C.ink2, fontFamily: FONT.semi, fontSize: 13, marginTop: 6, marginBottom: 8, textAlign: 'right' }}>تذكير لبند معين</Text>
         {items.map(it => {
           const cur = s.items[it.id] || { on: false, hour: 9, minute: 0 };
           const set = v => update({ ...s, items: { ...s.items, [it.id]: { ...cur, ...v } } });

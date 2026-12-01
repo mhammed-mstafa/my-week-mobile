@@ -1,4 +1,4 @@
-import { useFonts, Cairo_400Regular, Cairo_700Bold } from '@expo-google-fonts/cairo';
+import { useFonts, Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold } from '@expo-google-fonts/cairo';
 import { ArefRuqaa_700Bold } from '@expo-google-fonts/aref-ruqaa';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
@@ -30,7 +30,7 @@ function Root() {
 }
 
 export default function App() {
-  const [loaded] = useFonts({ Cairo_400Regular, Cairo_700Bold, ArefRuqaa_700Bold });
+  const [loaded] = useFonts({ Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, ArefRuqaa_700Bold });
   if (!loaded) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
   return (
     <View style={{ flex: 1, backgroundColor: C.bg, direction: 'rtl' }}>
