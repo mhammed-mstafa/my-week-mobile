@@ -12,7 +12,7 @@ function TimeRow({ value, onChange }) {
   const set = (dh, dm) => onChange({ ...value, hour: (value.hour + dh + 24) % 24, minute: (value.minute + dm + 60) % 60 });
   const b = (t, f) => <Pressable onPress={f} hitSlop={6} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: C.wash, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: C.ink, fontFamily: FONT.bold, fontSize: 18 }}>{t}</Text></Pressable>;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 8 }}>
+    <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', marginTop: 8 }}>
       {b('−', () => set(0, -15))}
       <Text style={{ color: C.moon, fontFamily: FONT.bold, fontSize: 22, marginHorizontal: 10, minWidth: 64, textAlign: 'center' }}>{pad(value.hour)}:{pad(value.minute)}</Text>
       {b('+', () => set(0, 15))}
@@ -41,13 +41,13 @@ export default function SettingsScreen({ onBack }) {
   return (
     <View style={{ flex: 1, paddingTop: RNStatusBar.currentHeight || 0 }}>
       <Backdrop />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 16, paddingBottom: 8 }}>
+      <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 16, paddingBottom: 8 }}>
         <IconBtn icon="caret-right" bold label="رجوع" onPress={onBack} />
         <Text style={{ color: C.ink, fontFamily: FONT.hand, fontSize: 28, lineHeight: 36 }}>الإشعارات</Text>
       </View>
       <ScrollView contentContainerStyle={{ padding: 12, paddingTop: 8, paddingBottom: 40 }}>
         <View style={card}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row-reverse', alignItems: 'center' }}>
             <View style={{ flex: 1 }}>
               <Text style={{ color: C.ink, fontFamily: FONT.bold, fontSize: 16 }}>تذكير يومي</Text>
               <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 12 }}>رسالة كل يوم تقولك فاضل كام بند</Text>
@@ -62,7 +62,7 @@ export default function SettingsScreen({ onBack }) {
           const set = v => update({ ...s, items: { ...s.items, [it.id]: { ...cur, ...v } } });
           return (
             <View key={it.id} style={card}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <View style={{ flexDirection: 'row-reverse', alignItems: 'center' }}>
                 <Text style={{ flex: 1, color: C.ink, fontFamily: FONT.bold, fontSize: 15 }}>{it.name}</Text>
                 <Switch disabled={!ready} value={cur.on} onValueChange={v => set({ on: v })} trackColor={{ true: C.moon, false: C.ruleStrong }} thumbColor={C.ink} />
               </View>

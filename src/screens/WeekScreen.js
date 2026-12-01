@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, PanResponder, Pressable, ScrollView, StatusBar as RNStatusBar, Text, TextInput, View } from 'react-native';
+import { Animated, Dimensions, Easing, PanResponder, Pressable, ScrollView, StatusBar as RNStatusBar, Text, TextInput, View } from 'react-native';
 import { useNotebook } from '../controller.js';
 import { CHECK_DONE, CHECK_LABELS, CHECK_MISSED, DAYS, DAYS_SHORT, LIMITS, PERIODS } from '../core/config.js';
 import { MOON_RADIUS } from '../core/moon.js';
@@ -54,13 +54,25 @@ export default function WeekScreen({ onSettings }) {
   const stepRef = useRef(nb.step);
   stepRef.current = nb.step;
 
+  // The page follows the finger, slides off on a real swipe, and the next week slides in from the other side.
   const pan = useMemo(() => PanResponder.create({
-    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > SWIPE.RATIO * Math.abs(g.dy),
-    onPanResponderMove: (_, g) => dx.setValue(Math.max(-SWIPE.DRAG_MAX, Math.min(SWIPE.DRAG_MAX, g.dx * 0.4))),
+    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 10 && Math.abs(g.dx) > SWIPE.RATIO * Math.abs(g.dy),
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderMove: (_, g) => dx.setValue(g.dx * 0.85),
     onPanResponderRelease: (_, g) => {
-      Animated.spring(dx, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
+      const W = Dimensions.get('window').width;
       const far = Math.abs(g.dx) >= SWIPE.MIN || (Math.abs(g.dx) >= SWIPE.FLICK_MIN && Math.abs(g.vx) >= SWIPE.FLICK_V);
-      if (far && Math.abs(g.dx) > SWIPE.RATIO * Math.abs(g.dy)) { Haptics.selectionAsync().catch(() => {}); stepRef.current(g.dx > 0 ? 1 : -1); }
+      if (far && Math.abs(g.dx) > SWIPE.RATIO * Math.abs(g.dy)) {
+        const dir = g.dx > 0 ? 1 : -1;
+        Haptics.selectionAsync().catch(() => {});
+        Animated.timing(dx, { toValue: dir * W, duration: 140, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => {
+          stepRef.current(dir);
+          dx.setValue(-dir * W * 0.6);
+          Animated.timing(dx, { toValue: 0, duration: 200, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+        });
+      } else {
+        Animated.spring(dx, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
+      }
     },
     onPanResponderTerminate: () => Animated.spring(dx, { toValue: 0, useNativeDriver: true }).start(),
   }), []);
@@ -109,7 +121,7 @@ export default function WeekScreen({ onSettings }) {
     const isOpen = !!open[item.id];
     if (period !== lastPeriod) {
       rows.push(
-        <View key={'p' + period + index} style={[W, { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: index === 0 ? 8 : 16 }]}>
+        <View key={'p' + period + index} style={[W, { flexDirection: 'row-reverse', alignItems: 'center', gap: 8, marginTop: index === 0 ? 8 : 16 }]}>
           <Text style={{ color: pc, fontFamily: FONT.hand, fontSize: 17, lineHeight: 24 }}>{PERIODS[period]}</Text>
           <View style={{ flex: 1, height: 1, backgroundColor: pc + '47' }} />
         </View>);
@@ -117,13 +129,13 @@ export default function WeekScreen({ onSettings }) {
     lastPeriod = period;
     rows.push(
       <View key={item.id} style={[W, { paddingTop: 8, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: C.rule }]}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={{ flex: 1, color: C.ink, fontFamily: FONT.bold, fontSize: 16, lineHeight: 26 }}>{item.name}</Text>
           <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 12, lineHeight: 26, writingDirection: 'ltr' }}>
             {activeDays(item)} / <Text style={{ color: C.ink, fontFamily: FONT.bold, fontSize: 16 }}>{doneIn(item, checks)}</Text>
           </Text>
         </View>
-        <View style={{ flexDirection: 'row', marginTop: 2 }}>
+        <View style={{ flexDirection: 'row-reverse', marginTop: 2 }}>
           {checks.map((v, day) => (
             <Cell key={day} pc={pc} state={checkState(v)} off={!dayOn(item, day)} today={day === todayIdx} future={day >= s.elapsed}
               label={`${item.name} — ${DAYS[day]}: ${CHECK_LABELS[checkState(v)]}`} onPress={() => cycle(item, day)} />
@@ -131,13 +143,13 @@ export default function WeekScreen({ onSettings }) {
         </View>
         {item.track && (
           <>
-            <Pressable onPress={() => setOpen({ ...open, [item.id]: !isOpen })} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}>
+            <Pressable onPress={() => setOpen({ ...open, [item.id]: !isOpen })} style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 6, minHeight: 44 }}>
               <Icon name="pencil-simple-line" size={13} color={C.ink2} />
               <Text numberOfLines={1} style={{ flex: 1, color: C.ink2, fontFamily: FONT.body, fontSize: 13 }}>{notesPreview(st.value, end)}</Text>
               <View style={{ transform: [{ rotate: isOpen ? '180deg' : '0deg' }] }}><Icon name="caret-down" bold size={12} color={C.ink2} /></View>
             </Pressable>
             {isOpen && (
-              <View style={{ flexDirection: 'row', paddingBottom: 8 }}>
+              <View style={{ flexDirection: 'row-reverse', paddingBottom: 8 }}>
                 <View style={{ flex: 1, paddingEnd: 8 }}>
                   <Text style={lbl}>بداية الأسبوع</Text>
                   <TextInput style={[fld, !st.value && fldEmpty, st.inherited && { color: C.ink2 }]} value={st.value} maxLength={LIMITS.MAX_TEXT} placeholder="أين بدأت؟" placeholderTextColor={PH} onChangeText={v => note(item, 'start', v)} />
@@ -154,7 +166,7 @@ export default function WeekScreen({ onSettings }) {
   });
 
   const stat = (label, value, good) => (
-    <View key={label} style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 16, paddingVertical: 10, borderTopWidth: 1, borderTopColor: C.rule }}>
+    <View key={label} style={{ flexDirection: 'row-reverse', alignItems: 'baseline', justifyContent: 'space-between', gap: 16, paddingVertical: 10, borderTopWidth: 1, borderTopColor: C.rule }}>
       <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 13 }}>{label}</Text>
       <Text numberOfLines={1} style={{ flex: 1, textAlign: 'left', color: good ? C.moon : C.ink, fontFamily: FONT.semi, fontSize: 14 }}>{value}</Text>
     </View>
@@ -167,28 +179,28 @@ export default function WeekScreen({ onSettings }) {
         <ScrollView stickyHeaderIndices={[3]} contentContainerStyle={{ paddingTop: RNStatusBar.currentHeight || 0, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
           {/* header.top */}
           <View style={[W, { paddingTop: 16, paddingBottom: 8 }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 1 }}>
+            <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+              <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 12, flexShrink: 1 }}>
                 <Logo size={42} />
                 <View>
                   <Text style={{ color: C.moon, fontFamily: FONT.hand, fontSize: 28, lineHeight: 34 }}>أسبوعي</Text>
                   <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 12, lineHeight: 17 }}>دفتر العادات والبدايات</Text>
                 </View>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, opacity: saved ? 1 : 0 }}>
+              <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8 }}>
+                <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 6, opacity: saved ? 1 : 0 }}>
                   <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: C.moon }} />
                   <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 12 }}>تم الحفظ</Text>
                 </View>
                 <IconBtn icon="gear-six" label="تعديل البنود والإعدادات" onPress={() => setEditing(true)} />
               </View>
             </View>
-            <View style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <View style={{ marginTop: 16, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
               <View style={{ flexShrink: 1 }}>
                 <Text style={{ color: C.ink, fontFamily: FONT.hand, fontSize: 24, lineHeight: 31 }}>{weekRangeText(cur)}</Text>
                 <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 13, lineHeight: 21 }}>{weekHijriText(cur)}</Text>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8 }}>
                 {cur !== todayKey() && (
                   <Pressable onPress={() => nb.goTo(todayKey())} style={{ height: 44, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: C.rule, justifyContent: 'center' }}>
                     <Text style={{ color: C.ink, fontFamily: FONT.bold, fontSize: 14 }}>هذا الأسبوع</Text>
@@ -206,7 +218,7 @@ export default function WeekScreen({ onSettings }) {
           </View>
 
           {/* summary */}
-          <View style={[W, { marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 16 }]}>
+          <View style={[W, { marginTop: 12, flexDirection: 'row-reverse', alignItems: 'center', gap: 16 }]}>
             <Moon fraction={s.ratio} size={68} />
             <View style={{ flex: 1 }}>
               <Text style={{ color: C.ink, fontFamily: FONT.hand, fontSize: 21, lineHeight: 28 }}>{summaryTitle(s.percent, s.elapsed)}</Text>
@@ -217,18 +229,18 @@ export default function WeekScreen({ onSettings }) {
           </View>
 
           {/* legend */}
-          <View style={[W, { marginTop: 12, marginBottom: 4, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6 }]}>
+          <View style={[W, { marginTop: 12, marginBottom: 4, flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'center', columnGap: 6 }]}>
             <Text style={legendTxt}>اضغط الدائرة:</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Dot kind={1} /><Text style={legendTxt}>أنجزت</Text></View>
+            <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 4 }}><Dot kind={1} /><Text style={legendTxt}>أنجزت</Text></View>
             <Text style={legendTxt}>←</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Dot kind={2} /><Text style={legendTxt}>فاتني</Text></View>
+            <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 4 }}><Dot kind={2} /><Text style={legendTxt}>فاتني</Text></View>
             <Text style={legendTxt}>←</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Dot kind={0} /><Text style={legendTxt}>فارغة</Text></View>
+            <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 4 }}><Dot kind={0} /><Text style={legendTxt}>فارغة</Text></View>
           </View>
 
           {/* days head (sticky) */}
           <View style={{ backgroundColor: C.bg }}>
-            <View style={[W, { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: C.ruleStrong }]}>
+            <View style={[W, { flexDirection: 'row-reverse', borderBottomWidth: 1, borderBottomColor: C.ruleStrong }]}>
               {DAYS_SHORT.map((d, i) => (
                 <View key={i} style={{ flex: 1, alignItems: 'center', paddingTop: 6, paddingBottom: 4, borderTopStartRadius: 10, borderTopEndRadius: 10, backgroundColor: i === todayIdx ? T.moonTint14 : 'transparent' }}>
                   <Text style={{ color: i === todayIdx ? C.moon : C.ink2, fontFamily: FONT.semi, fontSize: 13, lineHeight: 17 }}>{d}</Text>
@@ -242,7 +254,7 @@ export default function WeekScreen({ onSettings }) {
             <View style={{ alignItems: 'center', padding: 32, gap: 12 }}>
               <Logo size={56} />
               <Text style={{ color: C.ink2, fontFamily: FONT.body, textAlign: 'center' }}>دفترك فارغ. أضف أول بند، وليكن شيئًا صغيرًا تفعله كل يوم.</Text>
-              <Pressable onPress={() => setEditing(true)} style={{ height: 44, paddingHorizontal: 18, borderRadius: 10, backgroundColor: C.moon, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Pressable onPress={() => setEditing(true)} style={{ height: 44, paddingHorizontal: 18, borderRadius: 10, backgroundColor: C.moon, flexDirection: 'row-reverse', alignItems: 'center', gap: 8 }}>
                 <Icon name="plus" bold size={16} color={C.moonInk} /><Text style={{ color: C.moonInk, fontFamily: FONT.bold }}>أضف أول بند</Text>
               </Pressable>
             </View>
@@ -253,7 +265,7 @@ export default function WeekScreen({ onSettings }) {
           {items.length > 0 && (
             <View style={[W, { marginTop: 32 }]}>
               <Text style={{ color: C.ink, fontFamily: FONT.hand, fontSize: 20, lineHeight: 28, marginBottom: 12 }}>إيقاع الأسبوع</Text>
-              <View style={{ flexDirection: 'row' }}>
+              <View style={{ flexDirection: 'row-reverse' }}>
                 {DAYS.map((name, day) => {
                   const count = counts[day], tracked = activeOnDay(items, day);
                   return (

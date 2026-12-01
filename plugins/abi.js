@@ -1,7 +1,8 @@
 // Ship arm64 + 32-bit ARM libraries (covers every real Android phone, no x86 emulators), and keep the build light enough for a 2 GB machine.
-const { withAppBuildGradle, withGradleProperties } = require('expo/config-plugins');
+const { withAppBuildGradle, withGradleProperties, withAndroidManifest } = require('expo/config-plugins');
 const ABIS = 'arm64-v8a,armeabi-v7a';
 module.exports = config => {
+  config = withAndroidManifest(config, c => { c.modResults.manifest.application[0].$['android:supportsRtl'] = 'false'; return c; });
   config = withAppBuildGradle(config, c => {
     if (!c.modResults.contents.includes("abiFilters 'arm64-v8a'")) {
       c.modResults.contents = c.modResults.contents.replace(/defaultConfig\s*\{/, "defaultConfig {\n        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }");

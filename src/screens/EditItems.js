@@ -13,7 +13,7 @@ const KEYS = Object.keys(PERIODS);
 const Btn = ({ children, onPress, disabled, danger, primary, style }) => (
   <Pressable onPress={onPress} disabled={disabled}
     style={({ pressed }) => [{ height: 44, paddingHorizontal: 18, borderRadius: 10, borderWidth: 1, borderColor: primary ? C.moon : danger ? C.danger : C.ruleStrong, backgroundColor: primary ? C.moon : 'transparent',
-      flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: disabled ? 0.6 : pressed ? 0.8 : 1 }, style]}>
+      flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: disabled ? 0.6 : pressed ? 0.8 : 1 }, style]}>
     {children}
   </Pressable>
 );
@@ -40,10 +40,10 @@ export default function EditItems({ visible, onClose, onSettings }) {
 
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: 'rgba(11,14,24,0.7)', justifyContent: 'flex-end', direction: 'rtl' }}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(11,14,24,0.7)', justifyContent: 'flex-end' }}>
         <View style={{ backgroundColor: C.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '92%', borderWidth: 1, borderBottomWidth: 0, borderColor: C.rule }}>
           <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 4, backgroundColor: C.ruleStrong, marginTop: 8 }} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: C.rule }}>
+          <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: C.rule }}>
             <Text style={{ color: C.ink, fontFamily: FONT.hand, fontSize: 22, lineHeight: 29 }}>تعديل الدفتر</Text>
             <Pressable onPress={onClose} accessibilityLabel="إغلاق" style={{ width: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: C.rule, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="x" bold size={20} color={C.ink} />
@@ -51,7 +51,7 @@ export default function EditItems({ visible, onClose, onSettings }) {
           </View>
           <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, gap: 10 }} keyboardShouldPersistTaps="handled">
             <H4>الحساب</H4>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingVertical: 8 }}>
+            <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingVertical: 8 }}>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: C.ink, fontFamily: FONT.bold, fontSize: 16 }}>{user ? user.name : ''}</Text>
                 <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 13, textAlign: 'right', writingDirection: 'ltr' }}>{user ? user.email : ''}</Text>
@@ -65,16 +65,16 @@ export default function EditItems({ visible, onClose, onSettings }) {
             <View>
               {items.map((it, i) => (
                 <View key={it.id} style={{ paddingVertical: 12, gap: 8, borderBottomWidth: 1, borderBottomColor: C.rule }}>
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <View style={{ flexDirection: 'row-reverse', gap: 8 }}>
                     <TextInput value={it.name} maxLength={LIMITS.MAX_NAME} onChangeText={v => { it.name = v; changed(); }} placeholderTextColor={C.ink2}
                       style={{ flex: 1, height: 44, borderRadius: 10, borderWidth: 1, borderColor: C.rule, backgroundColor: C.wash, paddingHorizontal: 10, color: C.ink, fontFamily: FONT.body, fontSize: 16, textAlign: 'right' }} />
-                    <Pressable onPress={() => setPick(pick === it.id ? null : it.id)} style={{ width: 104, height: 44, borderRadius: 10, borderWidth: 1, borderColor: C.rule, backgroundColor: C.wash, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Pressable onPress={() => setPick(pick === it.id ? null : it.id)} style={{ width: 104, height: 44, borderRadius: 10, borderWidth: 1, borderColor: C.rule, backgroundColor: C.wash, paddingHorizontal: 10, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' }}>
                       <Text style={{ color: C.ink, fontFamily: FONT.body, fontSize: 16 }}>{PERIODS[periodOf(it.period)]}</Text>
                       <Icon name="caret-down" bold size={12} color={C.ink} />
                     </Pressable>
                   </View>
                   {pick === it.id && (
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                    <View style={{ flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 6 }}>
                       {KEYS.map(k => (
                         <Pressable key={k} onPress={() => { it.period = k; setPick(null); changed(); }}
                           style={{ paddingHorizontal: 14, height: 36, justifyContent: 'center', borderRadius: 999, borderWidth: 1, borderColor: C.periods[k], backgroundColor: periodOf(it.period) === k ? C.periods[k] : 'transparent' }}>
@@ -83,14 +83,14 @@ export default function EditItems({ visible, onClose, onSettings }) {
                       ))}
                     </View>
                   )}
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
+                  <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
                     <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 13 }}>أيام المتابعة</Text>
-                    <Pressable onPress={() => { it.days = toggleAllDays(it); changed(); }} style={{ height: 32, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: C.rule, backgroundColor: C.wash, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Pressable onPress={() => { it.days = toggleAllDays(it); changed(); }} style={{ height: 32, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: C.rule, backgroundColor: C.wash, flexDirection: 'row-reverse', alignItems: 'center', gap: 6 }}>
                       <Icon name={allDaysOn(it) ? 'x' : 'check'} bold size={14} color={C.moon} />
                       <Text style={{ color: C.ink, fontFamily: FONT.semi, fontSize: 13 }}>{allDaysOn(it) ? 'إلغاء الكل' : 'تحديد الكل'}</Text>
                     </Pressable>
                   </View>
-                  <View style={{ flexDirection: 'row', gap: 6 }}>
+                  <View style={{ flexDirection: 'row-reverse', gap: 6 }}>
                     {DAYS_SHORT.map((d, day) => {
                       const on = dayOn(it, day);
                       return (
@@ -101,14 +101,14 @@ export default function EditItems({ visible, onClose, onSettings }) {
                       );
                     })}
                   </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <Pressable onPress={() => { it.track = !it.track; changed(); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, flex: 1 }}>
+                  <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Pressable onPress={() => { it.track = !it.track; changed(); }} style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8, minHeight: 44, flex: 1 }}>
                       <View style={{ width: 20, height: 20, borderRadius: 4, backgroundColor: it.track ? C.moon : 'transparent', borderWidth: it.track ? 0 : 1.5, borderColor: C.ruleStrong, alignItems: 'center', justifyContent: 'center' }}>
                         {it.track && <Icon name="check" bold size={14} color={C.moonInk} />}
                       </View>
                       <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 13 }}>تتبّع البداية والنهاية</Text>
                     </Pressable>
-                    <View style={{ flexDirection: 'row', gap: 4 }}>
+                    <View style={{ flexDirection: 'row-reverse', gap: 4 }}>
                       {[['arrow-up', i === 0, () => { items.splice(i - 1, 2, items[i], items[i - 1]); changed(); }, 'أعلى'],
                         ['arrow-down', i === items.length - 1, () => { items.splice(i, 2, items[i + 1], items[i]); changed(); }, 'أسفل'],
                         ['trash', false, () => setAsk({ msg: 'حذف هذا البند من هذا الأسبوع؟ (بياناته السابقة تبقى محفوظة)', ok: 'حذف البند', danger: true, run: () => { const j = items.findIndex(x => x.id === it.id); if (j >= 0) { items.splice(j, 1); changed(); } } }), 'حذف']].map(([ic, dis, fn, label]) => (
@@ -129,7 +129,7 @@ export default function EditItems({ visible, onClose, onSettings }) {
             <View style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, backgroundColor: 'rgba(11,14,24,0.7)', justifyContent: 'flex-end' }}>
               <View style={{ backgroundColor: C.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderWidth: 1, borderColor: C.rule }}>
                 <Text style={{ padding: 24, paddingBottom: 16, color: C.ink, fontFamily: FONT.body, fontSize: 16, lineHeight: 27 }}>{ask.msg}</Text>
-                <View style={{ flexDirection: 'row', gap: 8, padding: 16, paddingTop: 0 }}>
+                <View style={{ flexDirection: 'row-reverse', gap: 8, padding: 16, paddingTop: 0 }}>
                   <Btn primary danger={ask.danger} style={{ flex: 1, backgroundColor: ask.danger ? C.danger : C.moon, borderColor: ask.danger ? C.danger : C.moon }} onPress={() => { const r = ask.run; setAsk(null); r && r(); }}><Text style={{ color: C.moonInk, fontFamily: FONT.bold }}>{ask.ok}</Text></Btn>
                   {ask.run && <Btn style={{ flex: 1 }} onPress={() => setAsk(null)}><Text style={{ color: C.ink, fontFamily: FONT.semi }}>رجوع</Text></Btn>}
                 </View>

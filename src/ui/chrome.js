@@ -25,9 +25,9 @@ export function SignFooter({ style }) {
   return (
     <View style={[{ marginHorizontal: 12, marginTop: 32, paddingTop: 16, borderTopWidth: 1, borderTopColor: C.rule, alignItems: 'center', gap: 4 }, style]}>
       <Text style={{ color: C.moon, fontFamily: FONT.hand, fontSize: 20, lineHeight: 28 }}>محمد مصطفى</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 16 }}>
+      <View style={{ flexDirection: 'row-reverse', flexWrap: 'wrap', justifyContent: 'center', columnGap: 16 }}>
         {LINKS.map(([icon, label, url]) => (
-          <Pressable key={url} onPress={() => Linking.openURL(url).catch(() => {})} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}>
+          <Pressable key={url} onPress={() => Linking.openURL(url).catch(() => {})} style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 6, minHeight: 44 }}>
             <Icon name={icon} size={18} color={C.ink2} />
             <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 13 }}>{label}</Text>
           </Pressable>
