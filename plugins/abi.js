@@ -15,8 +15,10 @@ module.exports = config => {
       c.modResults.push({ type: 'property', key, value });
     };
     set('reactNativeArchitectures', ABIS);
-    set('org.gradle.jvmargs', '-Xmx1700m');
+    set('org.gradle.jvmargs', '-Xmx1100m -XX:MaxMetaspaceSize=300m');
     set('org.gradle.daemon', 'false');
+    set('org.gradle.workers.max', '1');
+    set('kotlin.compiler.execution.strategy', 'in-process');
     return c;
   });
 };

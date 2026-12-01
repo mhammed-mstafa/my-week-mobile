@@ -87,12 +87,13 @@ export default function DayBook({ onShareDay }) {
   const TimeField = ({ r, i, field, label }) => {
     const [v, setV] = useState(r[field] || '');
     useEffect(() => setV(r[field] || ''), [r[field]]);
+    const commit = () => { if (v === (r[field] || '')) return; const ok = setLog(i, field, v); if (!ok) setV(r[field] || ''); };
     return (
       <View style={{ flex: 1 }}>
         <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 11, textAlign: 'right' }}>{label}</Text>
         <TextInput value={v} placeholder="--:--" placeholderTextColor="rgba(176,184,200,0.5)" keyboardType="numbers-and-punctuation" maxLength={5}
           onChangeText={t => { const digits = t.replace(/[^0-9]/g, '').slice(0, 4); setV(digits.length > 2 ? digits.slice(0, 2) + ':' + digits.slice(2) : digits); }}
-          onEndEditing={() => { const ok = setLog(i, field, v); if (!ok) setV(r[field] || ''); }}
+          onEndEditing={commit} onBlur={commit}
           style={{ height: 40, borderWidth: 1, borderColor: C.rule, borderRadius: 10, color: C.ink, fontFamily: FONT.body, fontSize: 15, textAlign: 'center', writingDirection: 'ltr', backgroundColor: C.wash }} />
       </View>
     );

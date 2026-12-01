@@ -56,6 +56,16 @@ export default function SettingsScreen({ onBack }) {
           </View>
           {s.daily.on && <TimeRow value={s.daily} onChange={d => update({ ...s, daily: { ...s.daily, ...d } })} />}
         </View>
+        <View style={card}>
+          <View style={{ flexDirection: 'row-reverse', alignItems: 'center' }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: C.ink, fontFamily: FONT.bold, fontSize: 16 }}>ملخص الأسبوع</Text>
+              <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 12 }}>رسالة كل جمعة تقولك أنجزت كام هذا الأسبوع</Text>
+            </View>
+            <Switch disabled={!ready} value={!!(s.weekly && s.weekly.on)} onValueChange={v => update({ ...s, weekly: { ...DEFAULT_SETTINGS.weekly, ...s.weekly, on: v } })} trackColor={{ true: C.moon, false: C.ruleStrong }} thumbColor={C.ink} />
+          </View>
+          {s.weekly && s.weekly.on && <TimeRow value={s.weekly} onChange={d => update({ ...s, weekly: { ...s.weekly, ...d } })} />}
+        </View>
         <Text style={{ color: C.ink2, fontFamily: FONT.semi, fontSize: 13, marginTop: 6, marginBottom: 8, textAlign: 'right' }}>تذكير لبند معين</Text>
         {items.map(it => {
           const cur = s.items[it.id] || { on: false, hour: 9, minute: 0 };

@@ -10,6 +10,8 @@ import { activeDays, activeOnDay, summarize, checkState, checksOf, dayOn, doneBy
 import { weekOf } from '../core/store.js';
 import EditItems from './EditItems.js';
 import DayBook from './DayBook.js';
+import ShareSheet from './ShareSheet.js';
+import { elapsedDays } from '../core/week.js';
 import { play, loadSound } from '../sound.js';
 import Moon, { MoonSmall } from '../ui/Moon.js';
 import Icon from '../ui/Icon.js';
@@ -51,6 +53,7 @@ export default function WeekScreen({ onSettings }) {
   const nb = useNotebook();
   const { store, sync, summary: s } = nb;
   const [editing, setEditing] = useState(false);
+  const [shareTarget, setShareTarget] = useState(null);
   useEffect(() => { loadSound(); }, []);
   const [open, setOpen] = useState({});
   const dx = useRef(new Animated.Value(0)).current;
@@ -201,6 +204,7 @@ export default function WeekScreen({ onSettings }) {
                   <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: C.moon }} />
                   <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 12 }}>تم الحفظ</Text>
                 </View>
+                <IconBtn icon="share-network" label="مشاركة الأسبوع كصورة" onPress={() => { if (elapsedDays(cur) > 0) setShareTarget({ kind: 'week' }); }} />
                 <IconBtn icon="gear-six" label="تعديل البنود والإعدادات" onPress={() => setEditing(true)} />
               </View>
             </View>
@@ -269,7 +273,7 @@ export default function WeekScreen({ onSettings }) {
             </View>
           )}
           {rows}
-          {!!items.length && <DayBook />}
+          {!!items.length && <DayBook onShareDay={i => setShareTarget({ kind: 'day', index: i })} />}
 
           {/* the week's rhythm */}
           {items.length > 0 && (
@@ -297,6 +301,7 @@ export default function WeekScreen({ onSettings }) {
           <SignFooter />
         </ScrollView>
       </Animated.View>
+      {shareTarget && <ShareSheet nb={nb} target={shareTarget} onClose={() => setShareTarget(null)} />}
       <EditItems visible={editing} onClose={() => setEditing(false)} onSettings={() => { setEditing(false); onSettings(); }} />
     </View>
   );
