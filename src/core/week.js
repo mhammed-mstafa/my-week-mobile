@@ -18,6 +18,15 @@ export const toggleDay = (item, day) => {
 export const allDaysOn = item => maskOf(item) === ALL_DAYS;
 // "Select / clear all": every day on, or, since a habit always keeps one day, only the first day (Saturday).
 export const toggleAllDays = item => (allDaysOn(item) ? 1 : ALL_DAYS);
+// Moves the row at index i one place (dir -1 up / +1 down), in place. Out-of-range moves are a no-op:
+// a fast second tap can land before the row re-renders, when its saved index is already at the edge,
+// and splicing there used to insert an empty slot and crash the list.
+export const moveInPlace = (arr, i, dir) => {
+  const j = i + dir;
+  if (!Array.isArray(arr) || i < 0 || j < 0 || i >= arr.length || j >= arr.length) return false;
+  const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  return true;
+};
 // How many of the first `upTo` days the habit is tracked on.
 export const activeDays = (item, upTo = DAYS_IN_WEEK) => {
   let n = 0;

@@ -107,7 +107,7 @@ export function createSync(store, hooks) {
         if (key <= k) continue;
         const later = store.state.weeks[key];
         if (later.own) break;
-        if (week.items) later.items = structuredClone(week.items);
+        if (week.items) later.items = JSON.parse(JSON.stringify(week.items));
       }
     }
     itemWeeks.add(k);

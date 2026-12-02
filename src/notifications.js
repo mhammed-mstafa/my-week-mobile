@@ -11,6 +11,7 @@ import { weekKeyOf } from './core/dates.js';
 import { elapsedDays, summarize } from './core/week.js';
 
 const KEY = 'mw:notify:v1';
+const CHANNEL = 'reminders2';
 export const DEFAULT_SETTINGS = { daily: { on: false, hour: 21, minute: 0 }, weekly: { on: false, hour: 20, minute: 0 }, items: {} }; // items: id -> { on, hour, minute }
 
 export async function loadSettings() {
@@ -19,12 +20,14 @@ export async function loadSettings() {
 export async function saveSettings(s) { await AsyncStorage.setItem(KEY, JSON.stringify(s)); }
 
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({ shouldShowAlert: true, shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+  handleNotification: async () => ({ shouldShowAlert: true, shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
 });
 
 export async function ensurePermission() {
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('reminders', { name: 'تذكيرات', importance: Notifications.AndroidImportance.DEFAULT });
+    // Android never updates an existing channel's sound/importance, so the loud one gets a new id and the old one goes away.
+    await Notifications.deleteNotificationChannelAsync('reminders').catch(() => {});
+    await Notifications.setNotificationChannelAsync(CHANNEL, { name: 'تذكيرات', importance: Notifications.AndroidImportance.HIGH, sound: 'default', enableVibrate: true, vibrationPattern: [0, 250, 150, 250], lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC });
   }
   const cur = await Notifications.getPermissionsAsync();
   if (cur.granted) return true;
@@ -42,7 +45,7 @@ export function remainingToday(store, now = new Date()) {
   return { total: tracked.length, open: open.length };
 }
 
-const daily = (hour, minute) => ({ type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute, channelId: 'reminders' });
+const daily = (hour, minute) => ({ type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute, channelId: CHANNEL });
 
 // Replaces every scheduled reminder with the ones the settings ask for.
 export async function applySettings(settings, store) {
@@ -54,7 +57,7 @@ export async function applySettings(settings, store) {
     const { total, open } = store ? remainingToday(store) : { total: 0, open: 0 };
     const body = total && open ? `فاضل ${open} من ${total} بنود النهاردة. افتح أسبوعك.` : 'وقت تراجع أسبوعك وتسجل اللي خلصته.';
     await Notifications.scheduleNotificationAsync({
-      content: { title: 'أسبوعي', body },
+      content: { sound: 'default', title: 'أسبوعي', body },
       trigger: daily(settings.daily.hour, settings.daily.minute),
     });
   }
@@ -67,8 +70,8 @@ export async function applySettings(settings, store) {
       if (sm.total) body = `أنجزت ${sm.done} من ${sm.total} خانة هذا الأسبوع (${sm.percent}%). راجع أسبوعك قبل ما يخلص.`;
     } catch (_) { /* generic text */ }
     await Notifications.scheduleNotificationAsync({
-      content: { title: 'ملخص أسبوعك', body },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: 6, hour: settings.weekly.hour, minute: settings.weekly.minute, channelId: 'reminders' },
+      content: { sound: 'default', title: 'ملخص أسبوعك', body },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: 6, hour: settings.weekly.hour, minute: settings.weekly.minute, channelId: CHANNEL },
     });
   }
   const items = store ? itemsOf(store) : [];
@@ -77,7 +80,7 @@ export async function applySettings(settings, store) {
     const item = items.find(i => i.id === id);
     if (!item) continue;
     await Notifications.scheduleNotificationAsync({
-      content: { title: 'تذكير', body: item.name },
+      content: { sound: 'default', title: 'تذكير', body: item.name },
       trigger: daily(s.hour, s.minute),
     });
   }
@@ -87,8 +90,8 @@ export async function applySettings(settings, store) {
 export async function sendTestNotification() {
   if (!(await ensurePermission())) throw new Error('no-permission');
   await Notifications.scheduleNotificationAsync({
-    content: { title: 'أسبوعي', body: 'ده إشعار تجريبي. لو وصلك، التذكيرات شغالة على موبايلك.' },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: 'reminders' },
+    content: { sound: 'default', title: 'أسبوعي', body: 'ده إشعار تجريبي. لو وصلك، التذكيرات شغالة على موبايلك.' },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: CHANNEL },
   });
 }
 

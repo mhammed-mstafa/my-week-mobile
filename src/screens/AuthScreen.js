@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useNotebook } from '../controller.js';
 import { LIMITS } from '../core/config.js';
-import { C, FONT, T } from '../core/theme.js';
+import { C, FONT, T, hand } from '../core/theme.js';
 import Logo from '../ui/Logo.js';
 import { Backdrop, SignFooter } from '../ui/chrome.js';
 
@@ -50,7 +50,7 @@ export default function AuthScreen() {
           <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 24, alignItems: 'center' }}>
             <View style={{ width: '100%', maxWidth: 380, gap: 12 }}>
               <View style={{ alignItems: 'center' }}><Logo size={72} /></View>
-              <Text style={{ marginTop: 4, textAlign: 'center', color: C.ink, fontFamily: FONT.hand, fontSize: 28, lineHeight: 36 }}>{registering ? 'إنشاء حساب' : 'تسجيل الدخول'}</Text>
+              <Text style={{ marginTop: 4, textAlign: 'center', color: C.ink, ...hand(28) }}>{registering ? 'إنشاء حساب' : 'تسجيل الدخول'}</Text>
               <Text style={{ marginTop: -6, marginBottom: 8, textAlign: 'center', color: C.ink2, fontFamily: FONT.body, fontSize: 13 }}>أسبوعي — دفتر العادات والبدايات</Text>
               {registering && <Field label="الاسم" focusKey="n" value={name} onChangeText={setName} maxLength={LIMITS.MAX_USER_NAME} autoComplete="name" {...fp} />}
               <Field label="الإيميل" focusKey="e" ltr value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" {...fp} />

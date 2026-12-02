@@ -5,7 +5,7 @@ import { captureRef } from 'react-native-view-shot';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { MESSAGES } from '../core/config.js';
-import { C, FONT, T } from '../core/theme.js';
+import { C, FONT, T, hand } from '../core/theme.js';
 import { buildShareModel, shareAlt, shareFileName } from '../core/share.js';
 import { buildDayModel, logTotalText } from '../core/shareDay.js';
 import { itemsOf, weekOf } from '../core/store.js';
@@ -47,15 +47,15 @@ export default function ShareSheet({ nb, target, onClose }) {
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: 'rgba(11,14,24,0.85)', justifyContent: 'flex-end' }}>
-        <Animated.View style={{ backgroundColor: C.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '94%', borderWidth: 1, borderBottomWidth: 0, borderColor: C.rule, transform: [{ translateY: swipe.dy }] }}>
-          <View {...swipe.panHandlers}>
+        <Animated.View style={{ backgroundColor: C.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '94%', borderWidth: 1, borderBottomWidth: 0, borderColor: C.rule, transform: [{ translateY: swipe.dy }] }} {...swipe.panHandlers}>
+          <View>
             <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 4, backgroundColor: C.ruleStrong, marginTop: 8 }} />
             <View style={{ ...row, justifyContent: 'space-between', padding: 14 }}>
-              <Text style={{ color: C.ink, fontFamily: FONT.hand, fontSize: 22 }}>{target.kind === 'week' ? 'مشاركة الأسبوع' : 'مشاركة اليوم'}</Text>
+              <Text style={{ color: C.ink, ...hand(22) }}>{target.kind === 'week' ? 'مشاركة الأسبوع' : 'مشاركة اليوم'}</Text>
               <Pressable onPress={onClose} accessibilityLabel="إغلاق" style={{ width: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: C.rule, alignItems: 'center', justifyContent: 'center' }}><Icon name="x" bold size={20} color={C.ink} /></Pressable>
             </View>
           </View>
-          <ScrollView contentContainerStyle={{ alignItems: 'center', paddingBottom: 12 }}>
+          <ScrollView {...swipe.scrollProps} contentContainerStyle={{ alignItems: 'center', paddingBottom: 12 }}>
             <View style={{ width: 1080 * scale, height: H * scale }}>
               <View style={{ width: 1080, height: H, transform: [{ scale }], transformOrigin: 'top left' }}>
                 <View ref={ref} collapsable={false} style={{ width: 1080, height: H }}>{target.kind === 'week' ? <WeekCard model={m} sizeKey={sizeKey} /> : <DayCard model={m} sizeKey={sizeKey} />}</View>

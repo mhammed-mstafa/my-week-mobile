@@ -15,3 +15,6 @@ export const LINKS = [
   ['github-logo', 'جيتهاب', 'https://github.com/moh123mos'],
   ['globe-simple', 'البورتفوليو', 'https://muhamed-mustafa.dev/'],
 ];
+
+// The calligraphic heading font has tall marks above and below the line: give every heading a roomy line box so nothing is clipped.
+export const hand = size => ({ fontFamily: FONT.hand, fontSize: size, lineHeight: Math.round(size * 1.9), paddingTop: Math.round(size * 0.18), paddingBottom: Math.round(size * 0.12) });

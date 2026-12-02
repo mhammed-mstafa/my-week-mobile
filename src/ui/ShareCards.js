@@ -1,5 +1,7 @@
 // The share picture, drawn as one SVG at the web canvas's own size (1080 wide) with the same positions and numbers
 // (core/share.js and core/shareDay.js are shared with the site). Each helper mirrors a canvas call in the site's shareDraw.js.
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useState } from 'react';
+import { Text, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { SHARE } from '../core/config.js';
 import { MOON_RADIUS, moonPath } from '../core/moon.js';
@@ -17,12 +19,47 @@ const LOGO_DOTS = [[22.05, 7.98], [13.62, 13.62], [7.98, 22.05], [6, 32], [7.98,
 
 // Text is placed like the canvas does it: y is the middle of the line, align is the edge the x sits on.
 const estW = (s, size) => String(s).length * size * 0.5;
-function T({ x, y, s, size, w = 500, f, color, align = 'right', maxW, k }) {
-  let out = String(s);
-  if (maxW && estW(out, size) > maxW) out = out.slice(0, Math.max(1, Math.floor(maxW / (size * 0.5)) - 1)) + '…';
-  const anchor = align === 'center' ? 'middle' : align === 'left' ? 'start' : 'end';
-  return <SvgText key={k} x={x} y={y + size * 0.34} fill={color} fontFamily={f || UI(w)} fontSize={size} textAnchor={anchor}>{out}</SvgText>;
+// Arabic text is NOT drawn by the SVG engine: on Android it breaks the letter joining. Every T() registers its text
+// with the card, which draws it as a normal native Text (the same shaper the rest of the app uses) over the shapes.
+const Sink = createContext(null);
+function T({ x, y, s, size, w = 500, f, color, align = 'right', maxW }) {
+  const sink = useContext(Sink);
+  const id = useId();
+  const v = { x, y, s: String(s), size, font: f || UI(w), color, align, maxW };
+  useLayoutEffect(() => { sink && sink.set(id, v); });
+  useEffect(() => () => sink && sink.set(id, null), []); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
 }
+function Overlay({ t }) {
+  const bw = t.maxW || (t.align === 'right' ? t.x : t.align === 'left' ? W - t.x : 2 * Math.min(t.x, W - t.x));
+  const h = Math.round(t.size * 1.8);
+  const left = t.align === 'right' ? t.x - bw : t.align === 'left' ? t.x : t.x - bw / 2;
+  const textAlign = t.align === 'center' ? 'center' : t.align === 'left' ? 'left' : 'right';
+  return (
+    <Text numberOfLines={1} ellipsizeMode="tail" style={{ position: 'absolute', left, top: t.y - h / 2, width: bw, height: h, lineHeight: h, textAlign, textAlignVertical: 'center', includeFontPadding: false, color: t.color, fontFamily: t.font, fontSize: t.size }}>{t.s}</Text>
+  );
+}
+// The card: shapes in one SVG, text on top. Text shows after the first layout pass (the sink fills in effects).
+function Card({ H, children }) {
+  const [texts, setTexts] = useState({});
+  const set = useCallback((id, v) => setTexts(prev => {
+    const old = prev[id];
+    if (!v) { if (!old) return prev; const n = { ...prev }; delete n[id]; return n; }
+    if (old && JSON.stringify(old) === JSON.stringify(v)) return prev;
+    return { ...prev, [id]: v };
+  }), []);
+  const sink = useState(() => ({ set: (...a) => sinkRef.fn(...a) }))[0];
+  sinkRef.fn = set;
+  return (
+    <Sink.Provider value={sink}>
+      <View style={{ width: W, height: H }}>
+        <Svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>{children}</Svg>
+        {Object.entries(texts).map(([id, t]) => <Overlay key={id} t={t} />)}
+      </View>
+    </Sink.Provider>
+  );
+}
+const sinkRef = { fn: () => {} };
 const Ln = ({ x1, x2, y, color = C.rule, width = 2, dash }) => <Line x1={x1} x2={x2} y1={y} y2={y} stroke={color} strokeWidth={width} strokeDasharray={dash} />;
 
 function Moon({ cx, cy, r, fraction, maria, id }) {
@@ -134,7 +171,7 @@ export function WeekCard({ model, sizeKey }) {
   });
   const ry = y.rhythm, rtop = ry + L.rhythmTitle;
   return (
-    <Svg width={W} height={lay.H} viewBox={`0 0 ${W} ${lay.H}`}>
+    <Card H={lay.H}>
       <Rect x={0} y={0} width={W} height={lay.H} fill={C.bg} />
       <Header y={y.head} byline={{ text: model.userName ? `دفتر ${model.userName}` : 'دفتر العادات والبدايات', bold: !!model.userName }} when={model.hijri ? `${model.range} · ${model.hijri}` : model.range} />
       <Summary y={y.summary} pct={`${model.percent}%`} title={model.title} subtitle={model.subtitle} ratio={model.ratio} />
@@ -161,7 +198,7 @@ export function WeekCard({ model, sizeKey }) {
       {lay.stats && model.best ? <T x={W - M} y={rtop + L.bars + L.stat / 2} s={`الأقوى: ${model.best}`} size={27} w={600} color={C.moon} maxW={(W - 2 * M) / 2 - 12} /> : null}
       {lay.stats && model.worst ? <T x={M} y={rtop + L.bars + L.stat / 2} s={`يحتاج عناية: ${model.worst}`} size={27} w={500} color={C.ink2} align="left" maxW={(W - 2 * M) / 2 - 12} /> : null}
       <Footer y={y.footer} />
-    </Svg>
+    </Card>
   );
 }
 
@@ -233,13 +270,13 @@ export function DayCard({ model, sizeKey }) {
     return <G key={sec.key}>{els}</G>;
   });
   return (
-    <Svg width={W} height={lay.H} viewBox={`0 0 ${W} ${lay.H}`}>
+    <Card H={lay.H}>
       <Rect x={0} y={0} width={W} height={lay.H} fill={C.bg} />
       <Header y={lay.y.head} byline={{ text: model.userName ? `دفتر ${model.userName}` : 'دفتر العادات والبدايات', bold: !!model.userName }} when={model.hijri ? `${model.dateText} · ${model.hijri}` : model.dateText} />
       <Summary y={lay.y.summary} pct={model.percent === '—' ? '—' : `${model.percent}%`} title={model.title} subtitle={model.subtitle} ratio={model.ratio} />
       <Ln x1={M} x2={W - M} y={lay.y.rule} color={C.ruleStrong} />
       {parts}
       <Footer y={lay.y.footer} />
-    </Svg>
+    </Card>
   );
 }

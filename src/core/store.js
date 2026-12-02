@@ -33,5 +33,5 @@ export const editableItems = (store, k = store.cur) => (ensureWeek(store, k).ite
 // A brand-new notebook: these weeks show a copy of the starting rows until something is written to them.
 export const startNotebook = (store, weekKeys, items) => {
   store.state = emptyNotebook();
-  for (const k of weekKeys) store.state.weeks[k] = { ...emptyWeek(), items: structuredClone(items), own: false };
+  for (const k of weekKeys) store.state.weeks[k] = { ...emptyWeek(), items: JSON.parse(JSON.stringify(items)), own: false };
 };

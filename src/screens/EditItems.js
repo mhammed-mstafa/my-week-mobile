@@ -4,8 +4,8 @@ import { useNotebook } from '../controller.js';
 import { DAYS, DAYS_SHORT, LIMITS, PERIODS } from '../core/config.js';
 import { weekRangeText } from '../core/dates.js';
 import { editableItems } from '../core/store.js';
-import { C, FONT, T } from '../core/theme.js';
-import { allDaysOn, dayOn, newItem, periodOf, toggleAllDays, toggleDay } from '../core/week.js';
+import { C, FONT, T, hand } from '../core/theme.js';
+import { allDaysOn, dayOn, moveInPlace, newItem, periodOf, toggleAllDays, toggleDay } from '../core/week.js';
 import Icon from '../ui/Icon.js';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
@@ -14,6 +14,8 @@ import { Platform, Switch } from 'react-native';
 import { isSoundOn, loadSound, setSoundOn } from '../sound.js';
 import { keyOf } from '../core/dates.js';
 import { useSwipeDown } from '../ui/swipeDown.js';
+import TimeButton from '../ui/TimeButton.js';
+import { DEFAULT_SETTINGS, applySettings, loadSettings, saveSettings } from '../notifications.js';
 
 const KEYS = Object.keys(PERIODS);
 
@@ -64,6 +66,15 @@ export default function EditItems({ visible, onClose, onSettings }) {
     setBusy(true);
     try { await nb.eraseAll(); say('تم مسح كل البيانات.'); } catch (err) { say(err.message); } finally { setBusy(false); }
   } });
+  // Per-item reminders live in each row; they share the notification settings (same storage as before).
+  const [notif, setNotif] = useState(DEFAULT_SETTINGS);
+  const remOf = id => ({ on: false, hour: 9, minute: 0, ...((notif.items || {})[id] || {}) });
+  const setRem = async (id, patch) => {
+    const next = { ...notif, items: { ...(notif.items || {}), [id]: { ...remOf(id), ...patch } } };
+    setNotif(next);
+    try { await saveSettings(next); await applySettings(next, store); } catch (_) { say('تعذّر ضبط التذكير. تأكد إنك سمحت بالإشعارات للتطبيق.'); }
+  };
+  useEffect(() => { if (visible) loadSettings().then(setNotif).catch(() => {}); }, [visible]);
   const [ask, setAsk] = useState(null);       // { msg, ok, danger, run }
   const [weekKey, setWeekKey] = useState(store.cur);
   useEffect(() => { nb.setEditing(visible); if (visible) setWeekKey(store.cur); }, [visible]);
@@ -81,17 +92,17 @@ export default function EditItems({ visible, onClose, onSettings }) {
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: 'rgba(11,14,24,0.7)', justifyContent: 'flex-end' }}>
-        <Animated.View style={{ backgroundColor: C.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '92%', borderWidth: 1, borderBottomWidth: 0, borderColor: C.rule, transform: [{ translateY: swipe.dy }] }}>
-          <View {...swipe.panHandlers}>
+        <Animated.View style={{ backgroundColor: C.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '92%', borderWidth: 1, borderBottomWidth: 0, borderColor: C.rule, transform: [{ translateY: swipe.dy }] }} {...swipe.panHandlers}>
+          <View>
           <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 4, backgroundColor: C.ruleStrong, marginTop: 8 }} />
           <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: C.rule }}>
-            <Text style={{ color: C.ink, fontFamily: FONT.hand, fontSize: 22, lineHeight: 29 }}>تعديل الدفتر</Text>
+            <Text style={{ color: C.ink, ...hand(22) }}>تعديل الدفتر</Text>
             <Pressable onPress={onClose} accessibilityLabel="إغلاق" style={{ width: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: C.rule, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="x" bold size={20} color={C.ink} />
             </Pressable>
           </View>
           </View>
-          <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, gap: 10 }} keyboardShouldPersistTaps="handled">
+          <ScrollView {...swipe.scrollProps} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, gap: 10 }} keyboardShouldPersistTaps="handled">
             <H4>الحساب</H4>
             <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingVertical: 8 }}>
               <View style={{ flex: 1 }}>
@@ -100,8 +111,6 @@ export default function EditItems({ visible, onClose, onSettings }) {
               </View>
               <Btn onPress={() => { onClose(); nb.signOut(); }}><Text style={{ color: C.ink, fontFamily: FONT.semi }}>خروج</Text><View style={{ transform: [{ rotate: '180deg' }] }}><Icon name="sign-out" size={20} color={C.ink} /></View></Btn>
             </View>
-            <H4>الإشعارات</H4>
-            <Btn onPress={onSettings}><Icon name="bell" size={20} color={C.moon} /><Text style={{ color: C.ink, fontFamily: FONT.semi }}>التذكيرات والإشعارات</Text></Btn>
             <H4>الصوت</H4>
             <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4 }}>
               <Text style={{ color: C.ink, fontFamily: FONT.body, fontSize: 15 }}>المؤثرات الصوتية</Text>
@@ -110,7 +119,7 @@ export default function EditItems({ visible, onClose, onSettings }) {
             <H4>البنود (تظهر كصفوف في الشبكة)</H4>
             <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 13, lineHeight: 21 }}>التعديلات هنا تخص أسبوع {weekRangeText(weekKey)} فقط، ولا تغيّر الأسابيع السابقة.</Text>
             <View>
-              {items.map((it, i) => (
+              {items.map((it, i) => !it ? null : (
                 <View key={it.id} style={{ paddingVertical: 12, gap: 8, borderBottomWidth: 1, borderBottomColor: C.rule }}>
                   <View style={{ flexDirection: 'row-reverse', gap: 8 }}>
                     <TextInput value={it.name} maxLength={LIMITS.MAX_NAME} onChangeText={v => { it.name = v; changed(); }} placeholderTextColor={C.ink2}
@@ -148,6 +157,12 @@ export default function EditItems({ visible, onClose, onSettings }) {
                       );
                     })}
                   </View>
+                  <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 10, minHeight: 44 }}>
+                    <Icon name="bell" bold size={20} color={remOf(it.id).on ? C.moon : C.ink2} />
+                    <Switch accessibilityLabel={`تذكير ${it.name}`} value={remOf(it.id).on} onValueChange={v => setRem(it.id, { on: v })} trackColor={{ false: C.ruleStrong, true: C.moon }} thumbColor={remOf(it.id).on ? C.moonInk : C.ink2} />
+                    {remOf(it.id).on && <TimeButton label={`وقت تذكير ${it.name}`} value={`${String(remOf(it.id).hour).padStart(2, '0')}:${String(remOf(it.id).minute).padStart(2, '0')}`} style={{ width: 110 }} textStyle={{ color: C.moon, fontFamily: FONT.bold, fontSize: 18 }}
+                      onChange={v => { const [h, m] = v.split(':').map(Number); setRem(it.id, { hour: h, minute: m }); }} />}
+                  </View>
                   <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' }}>
                     <Pressable onPress={() => { it.track = !it.track; changed(); }} style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8, minHeight: 44, flex: 1 }}>
                       <View style={{ width: 20, height: 20, borderRadius: 4, backgroundColor: it.track ? C.moon : 'transparent', borderWidth: it.track ? 0 : 1.5, borderColor: C.ruleStrong, alignItems: 'center', justifyContent: 'center' }}>
@@ -156,8 +171,8 @@ export default function EditItems({ visible, onClose, onSettings }) {
                       <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 13 }}>تتبّع البداية والنهاية</Text>
                     </Pressable>
                     <View style={{ flexDirection: 'row-reverse', gap: 4 }}>
-                      {[['arrow-up', i === 0, () => { items.splice(i - 1, 2, items[i], items[i - 1]); changed(); }, 'أعلى'],
-                        ['arrow-down', i === items.length - 1, () => { items.splice(i, 2, items[i + 1], items[i]); changed(); }, 'أسفل'],
+                      {[['arrow-up', i === 0, () => { if (moveInPlace(items, i, -1)) changed(); }, 'أعلى'],
+                        ['arrow-down', i === items.length - 1, () => { if (moveInPlace(items, i, 1)) changed(); }, 'أسفل'],
                         ['trash', false, () => setAsk({ msg: 'حذف هذا البند من هذا الأسبوع؟ (بياناته السابقة تبقى محفوظة)', ok: 'حذف البند', danger: true, run: () => { const j = items.findIndex(x => x.id === it.id); if (j >= 0) { items.splice(j, 1); changed(); } } }), 'حذف']].map(([ic, dis, fn, label]) => (
                         <Pressable key={ic} disabled={dis} onPress={fn} accessibilityLabel={label} style={{ width: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: C.rule, alignItems: 'center', justifyContent: 'center', opacity: dis ? 0.35 : 1 }}>
                           <Icon name={ic} bold size={20} color={ic === 'trash' ? C.danger : C.ink} />
@@ -170,10 +185,14 @@ export default function EditItems({ visible, onClose, onSettings }) {
             </View>
             <Btn disabled={full} onPress={() => { items.push(newItem()); changed(); }}><Icon name="plus" bold size={18} color={C.ink} /><Text style={{ color: C.ink, fontFamily: FONT.semi }}>إضافة بند</Text></Btn>
             <Btn onPress={() => setAsk({ msg: 'ستصبح بنود هذا الأسبوع وأيام تتبّعها هي بنود كل الأسابيع القادمة. بياناتها لا تُمسح. متابعة؟', ok: 'تطبيق', run: applyForward })}><Text style={{ color: C.ink, fontFamily: FONT.semi }}>طبّق على الأسابيع القادمة</Text></Btn>
-            <H4>البيانات</H4>
-            <Btn disabled={busy} onPress={exportFile}><Icon name="download-simple" size={18} color={C.ink} /><Text style={{ color: C.ink, fontFamily: FONT.semi }}>تصدير نسخة احتياطية</Text></Btn>
-            <Btn disabled={busy} onPress={importFile}><Icon name="upload-simple" size={18} color={C.ink} /><Text style={{ color: C.ink, fontFamily: FONT.semi }}>استيراد نسخة</Text></Btn>
-            <Btn disabled={busy} onPress={eraseAll}><Icon name="trash" size={18} color={C.danger} /><Text style={{ color: C.danger, fontFamily: FONT.semi }}>مسح كل البيانات</Text></Btn>
+            <H4>الإشعارات والبيانات</H4>
+            <Btn onPress={onSettings}><Icon name="bell" size={20} color={C.moon} /><Text style={{ color: C.ink, fontFamily: FONT.semi }}>التذكيرات والإشعارات</Text></Btn>
+            <View style={{ flexDirection: 'row-reverse', gap: 8 }}>
+              <Btn style={{ flex: 1, paddingHorizontal: 8 }} disabled={busy} onPress={exportFile}><Icon name="download-simple" size={18} color={C.ink} /><Text style={{ color: C.ink, fontFamily: FONT.semi, fontSize: 14 }}>نسخة احتياطية</Text></Btn>
+              <Btn style={{ flex: 1, paddingHorizontal: 8 }} disabled={busy} onPress={importFile}><Icon name="upload-simple" size={18} color={C.ink} /><Text style={{ color: C.ink, fontFamily: FONT.semi, fontSize: 14 }}>استيراد نسخة</Text></Btn>
+            </View>
+            <View style={{ height: 1, backgroundColor: C.rule, marginVertical: 6 }} />
+            <Btn danger disabled={busy} onPress={eraseAll}><Icon name="trash" size={18} color={C.danger} /><Text style={{ color: C.danger, fontFamily: FONT.semi }}>مسح كل البيانات</Text></Btn>
             {full && <Text style={{ textAlign: 'center', color: C.ink2, fontFamily: FONT.body, fontSize: 13 }}>وصلت للحد الأقصى ({LIMITS.MAX_ITEMS} بند). احذف بندًا لإضافة غيره.</Text>}
           </ScrollView>
           {ask && (

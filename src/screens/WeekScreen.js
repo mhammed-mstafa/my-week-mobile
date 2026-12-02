@@ -5,7 +5,7 @@ import { useNotebook } from '../controller.js';
 import { CHECK_DONE, CHECK_LABELS, CHECK_MISSED, DAYS, DAYS_SHORT, LIMITS, PERIODS } from '../core/config.js';
 import { MOON_RADIUS } from '../core/moon.js';
 import { addDays, fromKey, prevKey, todayKey, weekHijriText, weekRangeText } from '../core/dates.js';
-import { C, FONT, T } from '../core/theme.js';
+import { C, FONT, T, hand } from '../core/theme.js';
 import { activeDays, activeOnDay, summarize, checkState, checksOf, dayOn, doneByDay, doneIn, ensureChecks, nextCheck, periodOf, startValue, summaryTitle, summarySubtitle, todayIndexIn } from '../core/week.js';
 import { weekOf } from '../core/store.js';
 import EditItems from './EditItems.js';
@@ -134,7 +134,7 @@ export default function WeekScreen({ onSettings }) {
     if (period !== lastPeriod) {
       rows.push(
         <View key={'p' + period + index} style={[W, { flexDirection: 'row-reverse', alignItems: 'center', gap: 8, marginTop: index === 0 ? 8 : 16 }]}>
-          <Text style={{ color: pc, fontFamily: FONT.hand, fontSize: 17, lineHeight: 24 }}>{PERIODS[period]}</Text>
+          <Text style={{ color: pc, ...hand(17) }}>{PERIODS[period]}</Text>
           <View style={{ flex: 1, height: 1, backgroundColor: pc + '47' }} />
         </View>);
     }
@@ -195,7 +195,7 @@ export default function WeekScreen({ onSettings }) {
               <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 12, flexShrink: 1 }}>
                 <Logo size={42} />
                 <View>
-                  <Text style={{ color: C.moon, fontFamily: FONT.hand, fontSize: 28, lineHeight: 34 }}>أسبوعي</Text>
+                  <Text style={{ color: C.moon, ...hand(28) }}>أسبوعي</Text>
                   <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 12, lineHeight: 17 }}>دفتر العادات والبدايات</Text>
                 </View>
               </View>
@@ -210,7 +210,7 @@ export default function WeekScreen({ onSettings }) {
             </View>
             <View style={{ marginTop: 16, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
               <View style={{ flexShrink: 1 }}>
-                <Text style={{ color: C.ink, fontFamily: FONT.hand, fontSize: 24, lineHeight: 31 }}>{weekRangeText(cur)}</Text>
+                <Text style={{ color: C.ink, ...hand(24) }}>{weekRangeText(cur)}</Text>
                 <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 13, lineHeight: 21 }}>{weekHijriText(cur)}</Text>
               </View>
               <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8 }}>
@@ -234,7 +234,7 @@ export default function WeekScreen({ onSettings }) {
           <View style={[W, { marginTop: 12, flexDirection: 'row-reverse', alignItems: 'center', gap: 16 }]}>
             <Moon fraction={s.ratio} size={68} />
             <View style={{ flex: 1 }}>
-              <Text style={{ color: C.ink, fontFamily: FONT.hand, fontSize: 21, lineHeight: 28 }}>{summaryTitle(s.percent, s.elapsed)}</Text>
+              <Text style={{ color: C.ink, ...hand(21) }}>{summaryTitle(s.percent, s.elapsed)}</Text>
               <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 13, marginTop: 2, lineHeight: 21 }}>
                 <Text style={{ color: C.moon, fontFamily: FONT.bold }}>{s.percent}%</Text> · {summarySubtitle(s, items.length, s.elapsed)}
               </Text>
@@ -278,7 +278,7 @@ export default function WeekScreen({ onSettings }) {
           {/* the week's rhythm */}
           {items.length > 0 && (
             <View style={[W, { marginTop: 32 }]}>
-              <Text style={{ color: C.ink, fontFamily: FONT.hand, fontSize: 20, lineHeight: 28, marginBottom: 12 }}>إيقاع الأسبوع</Text>
+              <Text style={{ color: C.ink, ...hand(20), marginBottom: 12 }}>إيقاع الأسبوع</Text>
               <View style={{ flexDirection: 'row-reverse' }}>
                 {DAYS.map((name, day) => {
                   const count = counts[day], tracked = activeOnDay(items, day);

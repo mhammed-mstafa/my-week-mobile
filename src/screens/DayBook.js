@@ -5,7 +5,8 @@ import * as Haptics from 'expo-haptics';
 import { useNotebook } from '../controller.js';
 import { BREAK_DEFAULT_MIN, BREAK_STEP_MIN, DAY_TYPES, DAYS, DAYS_SHORT, LIMITS, SESSION_DEFAULT_MIN, SESSION_STEP_MIN } from '../core/config.js';
 import { addDays, fromKey } from '../core/dates.js';
-import { C, FONT, T } from '../core/theme.js';
+import TimeButton from '../ui/TimeButton.js';
+import { C, FONT, T, hand } from '../core/theme.js';
 import { ensureWeek, weekOf } from '../core/store.js';
 import {
   BOX, BULLET, LOG_ERRORS, addToList, checkLogEdit, continueList, dayId, dayOf, daySummary, defaultDay, ensureDay, formatDuration,
@@ -84,20 +85,12 @@ export default function DayBook({ onShareDay }) {
     }
     d.l[i][field] = value; saved(); return true;
   };
-  const TimeField = ({ r, i, field, label }) => {
-    const [v, setV] = useState(r[field] || '');
-    useEffect(() => setV(r[field] || ''), [r[field]]);
-    const commit = () => { if (v === (r[field] || '')) return; const ok = setLog(i, field, v); if (!ok) setV(r[field] || ''); };
-    return (
-      <View style={{ flex: 1 }}>
-        <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 11, textAlign: 'right' }}>{label}</Text>
-        <TextInput value={v} placeholder="--:--" placeholderTextColor="rgba(176,184,200,0.5)" keyboardType="numbers-and-punctuation" maxLength={5}
-          onChangeText={t => { const digits = t.replace(/[^0-9]/g, '').slice(0, 4); setV(digits.length > 2 ? digits.slice(0, 2) + ':' + digits.slice(2) : digits); }}
-          onEndEditing={commit} onBlur={commit}
-          style={{ height: 40, borderWidth: 1, borderColor: C.rule, borderRadius: 10, color: C.ink, fontFamily: FONT.body, fontSize: 15, textAlign: 'center', writingDirection: 'ltr', backgroundColor: C.wash }} />
-      </View>
-    );
-  };
+  const TimeField = ({ r, i, field, label }) => (
+    <View style={{ flex: 1 }}>
+      <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 11, textAlign: 'right' }}>{label}</Text>
+      <TimeButton value={r[field] || ''} label={label} onChange={v => setLog(i, field, v)} onClear={() => setLog(i, field, '')} />
+    </View>
+  );
   const mins = logMinutes(day.l);
   const log = (
     <View>
@@ -222,7 +215,7 @@ export default function DayBook({ onShareDay }) {
   return (
     <View style={{ marginHorizontal: 12, marginTop: 28, paddingTop: 20, borderTopWidth: 1, borderTopColor: C.rule }}>
       <View style={{ ...row, justifyContent: 'space-between', marginBottom: 14 }}>
-        <Text style={{ color: C.ink, fontFamily: FONT.hand, fontSize: 24 }}>قسم اليوم</Text>
+        <Text style={{ color: C.ink, ...hand(24) }}>قسم اليوم</Text>
         <Pressable disabled={future} onPress={() => onShareDay && onShareDay(selected)} style={{ ...row, gap: 6, height: 40, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: C.ruleStrong, opacity: future ? 0.4 : 1 }}>
           <Icon name="share-network" size={16} color={C.ink} /><Text style={txt({ fontFamily: FONT.semi, fontSize: 13 })}>مشاركة اليوم</Text>
         </Pressable>

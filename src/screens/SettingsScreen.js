@@ -1,25 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StatusBar as RNStatusBar, Switch, Text, View } from 'react-native';
+import TimeButton from '../ui/TimeButton.js';
 import { Backdrop, IconBtn } from '../ui/chrome.js';
 import { useNotebook } from '../controller.js';
 import { itemsOf } from '../core/store.js';
-import { C, FONT } from '../core/theme.js';
+import { C, FONT, hand } from '../core/theme.js';
 import { DEFAULT_SETTINGS, applySettings, loadSettings, saveSettings, sendTestNotification } from '../notifications.js';
 
 const pad = n => String(n).padStart(2, '0');
 
 function TimeRow({ value, onChange }) {
-  const set = (dh, dm) => onChange({ ...value, hour: (value.hour + dh + 24) % 24, minute: (value.minute + dm + 60) % 60 });
-  const b = (t, f) => <Pressable onPress={f} hitSlop={6} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: C.wash, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: C.ink, fontFamily: FONT.bold, fontSize: 18 }}>{t}</Text></Pressable>;
   return (
-    <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', marginTop: 8 }}>
-      {b('−', () => set(0, -15))}
-      <Text style={{ color: C.moon, fontFamily: FONT.bold, fontSize: 22, marginHorizontal: 10, minWidth: 64, textAlign: 'center' }}>{pad(value.hour)}:{pad(value.minute)}</Text>
-      {b('+', () => set(0, 15))}
-      <View style={{ width: 16 }} />
-      {b('س−', () => set(-1, 0))}
-      <View style={{ width: 6 }} />
-      {b('س+', () => set(1, 0))}
+    <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', marginTop: 8, gap: 10 }}>
+      <Text style={{ color: C.ink2, fontFamily: FONT.body, fontSize: 13 }}>الوقت</Text>
+      <TimeButton value={`${pad(value.hour)}:${pad(value.minute)}`} label="اختيار الوقت" style={{ width: 110 }} textStyle={{ color: C.moon, fontFamily: FONT.bold, fontSize: 20 }}
+        onChange={v => { const [h, m] = v.split(':').map(Number); onChange({ ...value, hour: h, minute: m }); }} />
     </View>
   );
 }
@@ -43,7 +38,7 @@ export default function SettingsScreen({ onBack }) {
       <Backdrop />
       <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 16, paddingBottom: 8 }}>
         <IconBtn icon="caret-right" bold label="رجوع" onPress={onBack} />
-        <Text style={{ color: C.ink, fontFamily: FONT.hand, fontSize: 28, lineHeight: 36 }}>الإشعارات</Text>
+        <Text style={{ color: C.ink, ...hand(28) }}>الإشعارات</Text>
       </View>
       <ScrollView contentContainerStyle={{ padding: 12, paddingTop: 8, paddingBottom: 40 }}>
         <View style={card}>
@@ -66,20 +61,6 @@ export default function SettingsScreen({ onBack }) {
           </View>
           {s.weekly && s.weekly.on && <TimeRow value={s.weekly} onChange={d => update({ ...s, weekly: { ...s.weekly, ...d } })} />}
         </View>
-        <Text style={{ color: C.ink2, fontFamily: FONT.semi, fontSize: 13, marginTop: 6, marginBottom: 8, textAlign: 'right' }}>تذكير لبند معين</Text>
-        {items.map(it => {
-          const cur = s.items[it.id] || { on: false, hour: 9, minute: 0 };
-          const set = v => update({ ...s, items: { ...s.items, [it.id]: { ...cur, ...v } } });
-          return (
-            <View key={it.id} style={card}>
-              <View style={{ flexDirection: 'row-reverse', alignItems: 'center' }}>
-                <Text style={{ flex: 1, color: C.ink, fontFamily: FONT.bold, fontSize: 15 }}>{it.name}</Text>
-                <Switch disabled={!ready} value={cur.on} onValueChange={v => set({ on: v })} trackColor={{ true: C.moon, false: C.ruleStrong }} thumbColor={C.ink} />
-              </View>
-              {cur.on && <TimeRow value={cur} onChange={t => set(t)} />}
-            </View>
-          );
-        })}
         <Pressable onPress={async () => { try { await sendTestNotification(); setNote('الإشعار التجريبي هيوصل خلال ثواني.'); } catch (_) { setNote('تعذّر إرسال الإشعار التجريبي. تأكد إنك سمحت بالإشعارات للتطبيق.'); } }}
           style={{ borderRadius: 12, borderWidth: 1, borderColor: C.moon, backgroundColor: C.moon, height: 48, alignItems: 'center', justifyContent: 'center', marginTop: 6 }}>
           <Text style={{ color: C.moonInk, fontFamily: FONT.bold, fontSize: 16 }}>إرسال إشعار تجريبي</Text>

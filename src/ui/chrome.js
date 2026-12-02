@@ -1,6 +1,6 @@
 import { Linking, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { C, FONT, LINKS, T } from '../core/theme.js';
+import { C, FONT, LINKS, T, hand } from '../core/theme.js';
 import Icon from './Icon.js';
 
 // Moonlight from the top of the page (body::before in the web CSS).
@@ -24,7 +24,7 @@ export function Backdrop() {
 export function SignFooter({ style }) {
   return (
     <View style={[{ marginHorizontal: 12, marginTop: 32, paddingTop: 16, borderTopWidth: 1, borderTopColor: C.rule, alignItems: 'center', gap: 4 }, style]}>
-      <Text style={{ color: C.moon, fontFamily: FONT.hand, fontSize: 20, lineHeight: 28 }}>محمد مصطفى</Text>
+      <Text style={{ color: C.moon, ...hand(20) }}>محمد مصطفى</Text>
       <View style={{ flexDirection: 'row-reverse', flexWrap: 'wrap', justifyContent: 'center', columnGap: 16 }}>
         {LINKS.map(([icon, label, url]) => (
           <Pressable key={url} onPress={() => Linking.openURL(url).catch(() => {})} style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 6, minHeight: 44 }}>
