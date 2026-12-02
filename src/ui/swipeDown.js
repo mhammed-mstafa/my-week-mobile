@@ -1,30 +1,42 @@
-// Swipe-down-to-dismiss for bottom sheets. The whole sheet listens (not just the handle): a downward drag that starts
-// while the scrolled content is at the top takes over from the ScrollView and pulls the sheet down; past the
-// threshold (or a fast flick) it closes. The X button stays. Capture phase, so inner scroll views cannot swallow it.
+// Swipe-down-to-dismiss for bottom sheets, built on react-native-gesture-handler (the officially
+// recommended gesture system for RN/Expo). The pan sits on the sheet container and uses manual
+// activation: it only claims the touch when the content is scrolled to the very top and the drag
+// is clearly downward. Until then the inner ScrollView keeps the gesture natively, which is what
+// the old hand-rolled PanResponder could not do reliably on Android (the native ScrollView took
+// the touch stream before the JS capture ran).
 import { useRef } from 'react';
-import { Animated, PanResponder } from 'react-native';
+import { Animated } from 'react-native';
+import { Gesture } from 'react-native-gesture-handler';
 
 export function useSwipeDown(onClose) {
   const dy = useRef(new Animated.Value(0)).current;
   const top = useRef(true);
+  const start = useRef({ x: 0, y: 0 });
   const close = useRef(onClose);
   close.current = onClose;
-  const pan = useRef(PanResponder.create({
-    onStartShouldSetPanResponder: () => false,
-    onMoveShouldSetPanResponderCapture: (_, g) => top.current && g.dy > 8 && g.dy > Math.abs(g.dx) * 1.3,
-    onMoveShouldSetPanResponder: (_, g) => top.current && g.dy > 8 && g.dy > Math.abs(g.dx) * 1.3,
-    onPanResponderTerminationRequest: () => false,
-    onPanResponderMove: (_, g) => { if (g.dy > 0) dy.setValue(g.dy); },
-    onPanResponderRelease: (_, g) => {
-      if (g.dy > 80 || g.vy > 0.6) {
+  const pan = Gesture.Pan()
+    .manualActivation(true)
+    .onTouchesDown(e => {
+      const t = e.changedTouches[0];
+      if (t) start.current = { x: t.absoluteX, y: t.absoluteY };
+    })
+    .onTouchesMove((e, state) => {
+      const t = e.changedTouches[0];
+      if (!t) return;
+      const ddy = t.absoluteY - start.current.y;
+      const ddx = t.absoluteX - start.current.x;
+      if (top.current && ddy > 8 && ddy > Math.abs(ddx) * 1.3) state.activate();
+      else if (ddy < -8 || Math.abs(ddx) > 24) state.fail();
+    })
+    .onUpdate(e => { if (e.translationY > 0) dy.setValue(e.translationY); })
+    .onEnd(e => {
+      if (e.translationY > 80 || e.velocityY > 600) {
         Animated.timing(dy, { toValue: 900, duration: 160, useNativeDriver: true }).start(() => { dy.setValue(0); close.current(); });
       } else {
         Animated.spring(dy, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start();
       }
-    },
-    onPanResponderTerminate: () => { Animated.spring(dy, { toValue: 0, useNativeDriver: true }).start(); },
-  })).current;
+    });
   // Spread on the sheet's ScrollView so the hook knows when the content is at the top.
   const scrollProps = { scrollEventThrottle: 16, onScroll: e => { top.current = e.nativeEvent.contentOffset.y <= 1; } };
-  return { dy, panHandlers: pan.panHandlers, scrollProps };
+  return { dy, pan, scrollProps };
 }

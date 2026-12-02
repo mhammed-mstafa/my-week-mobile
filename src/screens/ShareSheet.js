@@ -16,6 +16,7 @@ import { chooseSize } from '../core/share.js';
 import { chooseDaySize, DEFAULT_SECTIONS } from '../core/shareDay.js';
 import { Dimensions } from 'react-native';
 import { useSwipeDown } from '../ui/swipeDown.js';
+import { GestureDetector } from 'react-native-gesture-handler';
 
 const row = { flexDirection: 'row-reverse', alignItems: 'center' };
 
@@ -47,7 +48,7 @@ export default function ShareSheet({ nb, target, onClose }) {
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: 'rgba(11,14,24,0.85)', justifyContent: 'flex-end' }}>
-        <Animated.View style={{ backgroundColor: C.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '94%', borderWidth: 1, borderBottomWidth: 0, borderColor: C.rule, transform: [{ translateY: swipe.dy }] }} {...swipe.panHandlers}>
+        <GestureDetector gesture={swipe.pan}><Animated.View style={{ backgroundColor: C.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '94%', borderWidth: 1, borderBottomWidth: 0, borderColor: C.rule, transform: [{ translateY: swipe.dy }] }}>
           <View>
             <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 4, backgroundColor: C.ruleStrong, marginTop: 8 }} />
             <View style={{ ...row, justifyContent: 'space-between', padding: 14 }}>
@@ -68,7 +69,7 @@ export default function ShareSheet({ nb, target, onClose }) {
               <Icon name="share-network" bold size={18} color={C.moonInk} /><Text style={{ color: C.moonInk, fontFamily: FONT.bold, fontSize: 16 }}>مشاركة</Text>
             </Pressable>
           </View>
-        </Animated.View>
+        </Animated.View></GestureDetector>
       </View>
     </Modal>
   );

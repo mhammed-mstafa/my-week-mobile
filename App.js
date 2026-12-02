@@ -3,6 +3,7 @@ import { ArefRuqaa_700Bold } from '@expo-google-fonts/aref-ruqaa';
 import { StatusBar } from 'expo-status-bar';
 import { Component, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, BackHandler, I18nManager, Platform, Text, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useEffect } from 'react';
 import { NotebookProvider, useNotebook } from './src/controller.js';
 import { C, FONT } from './src/core/theme.js';
@@ -85,11 +86,13 @@ export default function App() {
   // Fonts are also embedded natively (app.json), so they exist on the first frame; this only covers web and any miss.
   const [loaded, fontError] = useFonts({ Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, ArefRuqaa_700Bold });
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <Boundary>
       <View key={loaded ? 'f' : 'n'} style={{ flex: 1, backgroundColor: C.bg }}>
         <StatusBar style="light" backgroundColor={C.bg} />
         <NotebookProvider><Root /></NotebookProvider>
       </View>
     </Boundary>
+    </GestureHandlerRootView>
   );
 }

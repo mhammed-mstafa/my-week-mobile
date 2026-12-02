@@ -14,6 +14,7 @@ import { Platform, Switch } from 'react-native';
 import { isSoundOn, loadSound, setSoundOn } from '../sound.js';
 import { keyOf } from '../core/dates.js';
 import { useSwipeDown } from '../ui/swipeDown.js';
+import { GestureDetector } from 'react-native-gesture-handler';
 import TimeButton from '../ui/TimeButton.js';
 import { DEFAULT_SETTINGS, applySettings, loadSettings, saveSettings } from '../notifications.js';
 
@@ -92,7 +93,7 @@ export default function EditItems({ visible, onClose, onSettings }) {
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: 'rgba(11,14,24,0.7)', justifyContent: 'flex-end' }}>
-        <Animated.View style={{ backgroundColor: C.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '92%', borderWidth: 1, borderBottomWidth: 0, borderColor: C.rule, transform: [{ translateY: swipe.dy }] }} {...swipe.panHandlers}>
+        <GestureDetector gesture={swipe.pan}><Animated.View style={{ backgroundColor: C.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '92%', borderWidth: 1, borderBottomWidth: 0, borderColor: C.rule, transform: [{ translateY: swipe.dy }] }}>
           <View>
           <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 4, backgroundColor: C.ruleStrong, marginTop: 8 }} />
           <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: C.rule }}>
@@ -206,7 +207,7 @@ export default function EditItems({ visible, onClose, onSettings }) {
               </View>
             </View>
           )}
-        </Animated.View>
+        </Animated.View></GestureDetector>
       </View>
     </Modal>
   );
