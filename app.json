@@ -52,7 +52,7 @@
     },
     "icon": "./assets/icon.png",
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/splash-night.png",
       "resizeMode": "contain",
       "backgroundColor": "#0f1320"
     }
