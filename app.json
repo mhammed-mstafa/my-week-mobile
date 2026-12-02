@@ -2,7 +2,7 @@
   "expo": {
     "name": "أسبوعي",
     "slug": "my-week-mobile",
-    "version": "0.4.6",
+    "version": "0.4.7",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "newArchEnabled": false,
