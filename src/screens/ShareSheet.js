@@ -1,6 +1,6 @@
 // Share the week or one day as a picture: a card drawn with the app's own views, captured to a PNG, handed to the system share sheet.
 import { useRef, useState } from 'react';
-import { Animated, Modal, Platform, Pressable, Text, View } from 'react-native';
+import { Animated, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
@@ -16,7 +16,7 @@ import { chooseSize } from '../core/share.js';
 import { chooseDaySize, DEFAULT_SECTIONS } from '../core/shareDay.js';
 import { Dimensions } from 'react-native';
 import { useSwipeDown } from '../ui/swipeDown.js';
-import { GestureDetector, GestureHandlerRootView, ScrollView } from 'react-native-gesture-handler';
+import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 
 const row = { flexDirection: 'row-reverse', alignItems: 'center' };
 
@@ -50,20 +50,20 @@ export default function ShareSheet({ nb, target, onClose }) {
       <GestureHandlerRootView style={{ flex: 1 }}>
       <View style={{ flex: 1, backgroundColor: 'rgba(11,14,24,0.85)', justifyContent: 'flex-end' }}>
         <GestureDetector gesture={swipe.pan}><Animated.View style={{ backgroundColor: C.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '94%', borderWidth: 1, borderBottomWidth: 0, borderColor: C.rule, transform: [{ translateY: swipe.dy }] }}>
-          <View>
+          <GestureDetector gesture={swipe.headerPan}><View>
             <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 4, backgroundColor: C.ruleStrong, marginTop: 8 }} />
             <View style={{ ...row, justifyContent: 'space-between', padding: 14 }}>
               <Text style={{ color: C.ink, ...hand(22) }}>{target.kind === 'week' ? 'مشاركة الأسبوع' : 'مشاركة اليوم'}</Text>
               <Pressable onPress={onClose} accessibilityLabel="إغلاق" style={{ width: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: C.rule, alignItems: 'center', justifyContent: 'center' }}><Icon name="x" bold size={20} color={C.ink} /></Pressable>
             </View>
-          </View>
-          <GestureDetector gesture={swipe.native}><ScrollView {...swipe.scrollProps} contentContainerStyle={{ alignItems: 'center', paddingBottom: 12 }}>
+          </View></GestureDetector>
+          <ScrollView {...swipe.scrollProps} contentContainerStyle={{ alignItems: 'center', paddingBottom: 12 }}>
             <View style={{ width: 1080 * scale, height: H * scale }}>
               <View style={{ width: 1080, height: H, transform: [{ scale }], transformOrigin: 'top left' }}>
                 <View ref={ref} collapsable={false} style={{ width: 1080, height: H }}>{target.kind === 'week' ? <WeekCard model={m} sizeKey={sizeKey} /> : <DayCard model={m} sizeKey={sizeKey} />}</View>
               </View>
             </View>
-          </ScrollView></GestureDetector>
+          </ScrollView>
           {!!msg && <Text style={{ color: C.danger, fontFamily: FONT.body, textAlign: 'center', paddingBottom: 6 }}>{msg}</Text>}
           <View style={{ padding: 14 }}>
             <Pressable disabled={busy} onPress={send} style={{ ...row, justifyContent: 'center', gap: 8, height: 48, borderRadius: 12, backgroundColor: C.moon, opacity: busy ? 0.6 : 1 }}>
