@@ -2,14 +2,14 @@
   "expo": {
     "name": "أسبوعي",
     "slug": "my-week-mobile",
-    "version": "0.4.3",
+    "version": "0.4.4",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "newArchEnabled": false,
     "backgroundColor": "#0f1320",
     "android": {
       "package": "app.mywk.mobile",
-      "versionCode": 7,
+      "versionCode": 9,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0f1320"

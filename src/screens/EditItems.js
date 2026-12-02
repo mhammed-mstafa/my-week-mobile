@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Animated, Modal, Pressable, Text, TextInput, View } from 'react-native';
 import { useNotebook } from '../controller.js';
 import { DAYS, DAYS_SHORT, LIMITS, PERIODS } from '../core/config.js';
 import { weekRangeText } from '../core/dates.js';
@@ -14,7 +14,7 @@ import { Platform, Switch } from 'react-native';
 import { isSoundOn, loadSound, setSoundOn } from '../sound.js';
 import { keyOf } from '../core/dates.js';
 import { useSwipeDown } from '../ui/swipeDown.js';
-import { GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector, GestureHandlerRootView, ScrollView } from 'react-native-gesture-handler';
 import TimeButton from '../ui/TimeButton.js';
 import { DEFAULT_SETTINGS, applySettings, loadSettings, saveSettings } from '../notifications.js';
 
@@ -92,6 +92,7 @@ export default function EditItems({ visible, onClose, onSettings }) {
 
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <View style={{ flex: 1, backgroundColor: 'rgba(11,14,24,0.7)', justifyContent: 'flex-end' }}>
         <GestureDetector gesture={swipe.pan}><Animated.View style={{ backgroundColor: C.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '92%', borderWidth: 1, borderBottomWidth: 0, borderColor: C.rule, transform: [{ translateY: swipe.dy }] }}>
           <View>
@@ -103,7 +104,7 @@ export default function EditItems({ visible, onClose, onSettings }) {
             </Pressable>
           </View>
           </View>
-          <ScrollView {...swipe.scrollProps} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, gap: 10 }} keyboardShouldPersistTaps="handled">
+          <GestureDetector gesture={swipe.native}><ScrollView {...swipe.scrollProps} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, gap: 10 }} keyboardShouldPersistTaps="handled">
             <H4>الحساب</H4>
             <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingVertical: 8 }}>
               <View style={{ flex: 1 }}>
@@ -195,7 +196,7 @@ export default function EditItems({ visible, onClose, onSettings }) {
             <View style={{ height: 1, backgroundColor: C.rule, marginVertical: 6 }} />
             <Btn danger disabled={busy} onPress={eraseAll}><Icon name="trash" size={18} color={C.danger} /><Text style={{ color: C.danger, fontFamily: FONT.semi }}>مسح كل البيانات</Text></Btn>
             {full && <Text style={{ textAlign: 'center', color: C.ink2, fontFamily: FONT.body, fontSize: 13 }}>وصلت للحد الأقصى ({LIMITS.MAX_ITEMS} بند). احذف بندًا لإضافة غيره.</Text>}
-          </ScrollView>
+          </ScrollView></GestureDetector>
           {ask && (
             <View style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, backgroundColor: 'rgba(11,14,24,0.7)', justifyContent: 'flex-end' }}>
               <View style={{ backgroundColor: C.paper, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderWidth: 1, borderColor: C.rule }}>
@@ -209,6 +210,7 @@ export default function EditItems({ visible, onClose, onSettings }) {
           )}
         </Animated.View></GestureDetector>
       </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

@@ -1,9 +1,9 @@
 // Swipe-down-to-dismiss for bottom sheets, built on react-native-gesture-handler (the officially
 // recommended gesture system for RN/Expo). The pan sits on the sheet container and uses manual
 // activation: it only claims the touch when the content is scrolled to the very top and the drag
-// is clearly downward. Until then the inner ScrollView keeps the gesture natively, which is what
-// the old hand-rolled PanResponder could not do reliably on Android (the native ScrollView took
-// the touch stream before the JS capture ran).
+// is clearly downward. The inner ScrollView is RNGH's own, and its native recognizer is related to
+// the pan with simultaneousWithExternalGesture so pan and scroll coexist instead of fighting over
+// the touch stream (the documented Gesture.Native() pattern).
 import { useRef } from 'react';
 import { Animated } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
@@ -14,8 +14,12 @@ export function useSwipeDown(onClose) {
   const start = useRef({ x: 0, y: 0 });
   const close = useRef(onClose);
   close.current = onClose;
+  // The native recognizer of the RNGH ScrollView inside the sheet; attach it by wrapping the
+  // ScrollView in <GestureDetector gesture={native}>.
+  const native = Gesture.Native();
   const pan = Gesture.Pan()
     .manualActivation(true)
+    .simultaneousWithExternalGesture(native)
     .onTouchesDown(e => {
       const t = e.changedTouches[0];
       if (t) start.current = { x: t.absoluteX, y: t.absoluteY };
@@ -38,5 +42,5 @@ export function useSwipeDown(onClose) {
     });
   // Spread on the sheet's ScrollView so the hook knows when the content is at the top.
   const scrollProps = { scrollEventThrottle: 16, onScroll: e => { top.current = e.nativeEvent.contentOffset.y <= 1; } };
-  return { dy, pan, scrollProps };
+  return { dy, pan, native, scrollProps };
 }
